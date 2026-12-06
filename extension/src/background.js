@@ -22,7 +22,9 @@ import { discoverAccounts, createNetworkFetcher, messageUrl, inboxUrl } from './
 import { planNotifications, badgeText } from './lib/detect.js';
 import { mergeDiscovery, collectFresh, totalUnread, overallStatus, applyHidden, HIDE_MS } from './lib/poll.js';
 import { getToken, forgetToken } from './lib/gauth.js';
-import { apiMessageId, applyAction, profileEmail, GmailApiError } from './lib/gmailapi.js';
+import { apiMessageId, applyAction, profileEmail, getMessage, sendReply, GmailApiError } from './lib/gmailapi.js';
+import { ACTIONS, isAction } from './lib/actions.js';
+import { webSession, sendWebAction } from './lib/gmailweb.js';
 import { loadSettings, normalizeSettings, withAccountDefaults, isDndActive, isEnabled, accountDisplayName } from './lib/settings.js';
 import { resolveTheme } from './lib/themes.js';
 import { openInGmail } from './lib/tabs.js';
@@ -162,7 +164,7 @@ async function notify(plans, accounts, settings) {
         priority: 0,
       };
       if (canAct(settings, email)) {
-        options.buttons = [{ title: t('actionMarkRead') }, { title: t('actionDelete') }];
+        options.buttons = [{ title: t('actionMarkRead') }, { title: t('actionArchive') }];
       }
       map[id] = { url: messageUrl(index, entry.link), index, email, entryId: entry.id };
     } else {
@@ -207,7 +209,7 @@ chrome.notifications.onButtonClicked.addListener(async (id, buttonIndex) => {
   const target = notifs?.[id];
   chrome.notifications.clear(id);
   if (!target?.email || !target.entryId) return;
-  const result = await performAction(target.email, target.entryId, buttonIndex === 0 ? 'read' : 'trash');
+  const result = await performAction(target.email, target.entryId, buttonIndex === 0 ? 'read' : 'archive');
   if (!result.ok) {
     // Open the message instead so the user can act on it in Gmail.
     await openInGmail(target.url, target.index);
@@ -259,36 +261,64 @@ chrome.storage.onChanged.addListener((changes, area) => {
 // ----------------------------------------------------------------- actions
 
 /** @param {Settings} settings @param {string} email */
-function canAct(settings, email) {
+function apiConnected(settings, email) {
   return !!settings.oauthClientId && settings.accounts[email]?.actions === true;
 }
 
+/** Can this account act at all with the current mode? @param {Settings} settings @param {string} email */
+function canAct(settings, email) {
+  return settings.actionMode === 'api' ? apiConnected(settings, email) : true;
+}
+
 const verifyEmail = (/** @type {string} */ token) => profileEmail(fetch.bind(globalThis), token);
+const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+/** After a web-mode failure, skip web mode for this long when the API is available. */
+const WEB_BACKOFF_MS = 6 * 60 * 60 * 1000;
 
 /**
- * Mark a conversation as read or move it to Trash through the Gmail API,
- * then update local state right away.
+ * Web mode: send the action like Gmail's web client, then confirm it by
+ * re-reading the feed (the only trustworthy signal for an undocumented API).
+ * @param {{ index: number, email: string }} account
+ * @param {string} entryId
+ * @param {string} messageId
+ * @param {string} action
+ * @returns {Promise<boolean>}
+ */
+async function tryWeb(account, entryId, messageId, action) {
+  const f = fetch.bind(globalThis);
+  let session = await webSession(account.index, f);
+  if (!session) return false;
+  let sent = await sendWebAction(f, account.index, session, messageId, action);
+  if (!sent) {
+    session = await webSession(account.index, f, { force: true });
+    if (!session) return false;
+    sent = await sendWebAction(f, account.index, session, messageId, action);
+  }
+  if (!sent) return false;
+  if (!ACTIONS[action].hides) return true; // e.g. star: nothing to verify in the unread feed
+  for (const wait of [800, 2000]) {
+    await sleep(wait);
+    const r = await fetcher(account.index);
+    if (r.kind === 'ok' && r.feed.email === account.email && !r.feed.entries.some((e) => e.id === entryId)) return true;
+  }
+  return false;
+}
+
+/**
+ * Gmail API: needs the account to be connected with the user's client ID.
+ * @param {Settings} settings
  * @param {string} email
- * @param {string} entryId Feed entry id (looked up in our own stored state;
- *   the caller never supplies a URL or API id directly)
- * @param {'read' | 'trash'} action
+ * @param {string} messageId
+ * @param {string} action
  * @returns {Promise<{ ok: true } | { ok: false, error: string }>}
  */
-async function performAction(email, entryId, action) {
-  const settings = await loadSettings();
-  if (!canAct(settings, email)) return { ok: false, error: 'not-connected' };
-  const { accounts } = await chrome.storage.local.get('accounts');
-  const account = (Array.isArray(accounts) ? accounts : []).find((a) => a.email === email);
-  const entry = account?.entries.find((/** @type {{ id: string }} */ e) => e.id === entryId);
-  if (!account || !entry) return { ok: false, error: 'not-found' };
-  const messageId = apiMessageId(entry);
-  if (!messageId) return { ok: false, error: 'not-found' };
-
+async function tryApi(settings, email, messageId, action) {
   const auth = { clientId: settings.oauthClientId, email, verifyEmail };
   let tok = await getToken(auth);
   if (!tok.ok) return { ok: false, error: 'reconnect' };
   try {
     await applyAction(fetch.bind(globalThis), tok.token.accessToken, messageId, action);
+    return { ok: true };
   } catch (err) {
     if (!(err instanceof GmailApiError)) return { ok: false, error: 'error' };
     if (err.code !== 'unauthorized') return { ok: false, error: err.code };
@@ -298,11 +328,66 @@ async function performAction(email, entryId, action) {
     if (!tok.ok) return { ok: false, error: 'reconnect' };
     try {
       await applyAction(fetch.bind(globalThis), tok.token.accessToken, messageId, action);
+      return { ok: true };
     } catch (retryErr) {
       return { ok: false, error: retryErr instanceof GmailApiError ? retryErr.code : 'error' };
     }
   }
+}
 
+/**
+ * Apply an action to a conversation, choosing the backend by mode:
+ * - auto (default): web mode first; if it cannot be confirmed, the Gmail
+ *   API when the account is connected
+ * - web: web mode only;  api: Gmail API only
+ * @param {string} email
+ * @param {string} entryId Feed entry id (looked up in our own stored state;
+ *   the caller never supplies a URL or API id directly)
+ * @param {string} action
+ * @returns {Promise<{ ok: true, via: string } | { ok: false, error: string }>}
+ */
+async function performAction(email, entryId, action) {
+  if (!isAction(action)) return { ok: false, error: 'bad-request' };
+  const settings = await loadSettings();
+  const mode = settings.actionMode;
+  const { accounts, webMode } = await chrome.storage.local.get(['accounts', 'webMode']);
+  const account = (Array.isArray(accounts) ? accounts : []).find((a) => a.email === email && a.status === 'ok');
+  const entry = account?.entries.find((/** @type {{ id: string }} */ e) => e.id === entryId);
+  if (!account || !entry) return { ok: false, error: 'not-found' };
+  const messageId = apiMessageId(entry);
+  if (!messageId) return { ok: false, error: 'not-found' };
+
+  const api = apiConnected(settings, email);
+  const webRecentlyFailed = webMode?.ok === false && Date.now() - (webMode.at || 0) < WEB_BACKOFF_MS;
+  const useWeb = mode === 'web' || (mode === 'auto' && !(webRecentlyFailed && api));
+  const useApi = api && (mode === 'api' || mode === 'auto');
+
+  /** @type {{ ok: true, via: string } | { ok: false, error: string } | null} */
+  let result = null;
+  if (useWeb) {
+    const ok = await tryWeb(account, entryId, messageId, action);
+    await chrome.storage.local.set({ webMode: { ok, at: Date.now() } });
+    if (ok) result = { ok: true, via: 'web' };
+  }
+  if (!result && useApi) {
+    const r = await tryApi(settings, email, messageId, action);
+    result = r.ok ? { ok: true, via: 'api' } : r;
+  }
+  if (!result) result = { ok: false, error: mode === 'web' ? 'web-failed' : api ? 'error' : 'needs-connect' };
+  if (!result.ok) return result;
+
+  if (ACTIONS[action].hides) await hideLocally(settings, email, entryId);
+  return result;
+}
+
+/**
+ * Remove an acted-on entry from local state right away (and keep it hidden
+ * until the feed catches up).
+ * @param {Settings} settings
+ * @param {string} email
+ * @param {string} entryId
+ */
+async function hideLocally(settings, email, entryId) {
   // Do not race a poll that is writing the same keys.
   if (inflight) await inflight.catch(() => {});
   const { hidden: h } = await chrome.storage.session.get('hidden');
@@ -313,8 +398,49 @@ async function performAction(email, entryId, action) {
   const next = applyHidden(Array.isArray(latest) ? latest : [], hidden, Date.now()).accounts;
   await chrome.storage.local.set({ accounts: next });
   await updateBadge(next, settings, meta?.lastError || '');
-  return { ok: true };
 }
+
+/**
+ * Run `fn` with a valid API token for `email`, renewing once on 401.
+ * @template T
+ * @param {Settings} settings
+ * @param {string} email
+ * @param {(token: string) => Promise<T>} fn
+ * @returns {Promise<{ ok: true, value: T } | { ok: false, error: string }>}
+ */
+async function withApi(settings, email, fn) {
+  if (!apiConnected(settings, email)) return { ok: false, error: 'needs-connect' };
+  const auth = { clientId: settings.oauthClientId, email, verifyEmail };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const tok = await getToken(auth);
+    if (!tok.ok) return { ok: false, error: 'reconnect' };
+    try {
+      return { ok: true, value: await fn(tok.token.accessToken) };
+    } catch (err) {
+      if (err instanceof GmailApiError && err.code === 'unauthorized' && attempt === 0) {
+        await forgetToken(email);
+        continue;
+      }
+      return { ok: false, error: err instanceof GmailApiError ? err.code : 'error' };
+    }
+  }
+  return { ok: false, error: 'reconnect' };
+}
+
+/**
+ * Resolve a feed entry from our own stored state.
+ * @param {string} email
+ * @param {string} entryId
+ */
+async function findEntry(email, entryId) {
+  const { accounts } = await chrome.storage.local.get('accounts');
+  const account = (Array.isArray(accounts) ? accounts : []).find((a) => a.email === email && a.status === 'ok');
+  const entry = account?.entries.find((/** @type {{ id: string }} */ e) => e.id === entryId);
+  const messageId = entry ? apiMessageId(entry) : '';
+  return account && entry && messageId ? { account, entry, messageId } : null;
+}
+
+const MAX_REPLY_CHARS = 20_000;
 
 // ---------------------------------------------------------------- messages
 
@@ -323,11 +449,38 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || !msg || typeof msg !== 'object') return false;
   if (msg.type === 'action') {
     const { email, entryId, action } = msg;
-    if (typeof email !== 'string' || typeof entryId !== 'string' || (action !== 'read' && action !== 'trash')) {
+    if (typeof email !== 'string' || typeof entryId !== 'string' || !isAction(action)) {
       sendResponse({ ok: false, error: 'bad-request' });
       return false;
     }
     performAction(email, entryId, action).then(sendResponse, () => sendResponse({ ok: false, error: 'error' }));
+    return true;
+  }
+  if (msg.type === 'getMessage' || msg.type === 'reply') {
+    const { email, entryId, text } = msg;
+    if (typeof email !== 'string' || typeof entryId !== 'string') {
+      sendResponse({ ok: false, error: 'bad-request' });
+      return false;
+    }
+    if (msg.type === 'reply' && (typeof text !== 'string' || !text.trim() || text.length > MAX_REPLY_CHARS)) {
+      sendResponse({ ok: false, error: 'bad-request' });
+      return false;
+    }
+    (async () => {
+      const found = await findEntry(email, entryId);
+      if (!found) return { ok: false, error: 'not-found' };
+      const settings = await loadSettings();
+      const f = fetch.bind(globalThis);
+      if (msg.type === 'getMessage') {
+        const r = await withApi(settings, email, (token) => getMessage(f, token, found.messageId));
+        return r.ok ? { ok: true, message: r.value } : r;
+      }
+      const r = await withApi(settings, email, async (token) => {
+        const original = await getMessage(f, token, found.messageId);
+        await sendReply(f, token, original, text);
+      });
+      return r.ok ? { ok: true } : r;
+    })().then(sendResponse, () => sendResponse({ ok: false, error: 'error' }));
     return true;
   }
   if (msg.type === 'refresh') {

@@ -291,10 +291,10 @@
     "message": "انجام نشد. دوباره امتحان کنید یا در Gmail بازش کنید."
   },
   "sectionActions": {
-    "message": "خوانده‌شده و حذف"
+    "message": "عملیات: خوانده‌شده، بایگانی، اسپم، حذف"
   },
   "actionsIntro": {
-    "message": "اختیاری. به Pigeonhole اجازه می‌دهد گفت‌وگوها را خوانده‌شده کند یا به سطل زباله ببرد، از طریق Gmail API. یک OAuth client رایگان از Google Cloud خودتان لازم است و README توضیح می‌دهد چطور. شمارش و اعلان‌ها بدون آن هم کار می‌کنند."
+    "message": "Pigeonhole به دو روش روی پیام‌ها کار می‌کند. روش سریع تنظیمات لازم ندارد و مثل خود صفحه‌ی Gmail از نشست شما استفاده می‌کند. رسمی نیست، برای همین هر عملیات دوباره بررسی می‌شود. Gmail API رسمی است و خواندن کامل پیام و پاسخ دادن داخل پنجره را هم ممکن می‌کند. برایش یک OAuth client ID رایگان از Google Cloud خودتان لازم است (README را ببینید)."
   },
   "clientIdLabel": {
     "message": "OAuth client ID"
@@ -349,5 +349,83 @@
   },
   "connectErrGeneric": {
     "message": "اتصال انجام نشد ($1)."
+  },
+  "actionArchive": {
+    "message": "بایگانی"
+  },
+  "actionSpam": {
+    "message": "گزارش اسپم"
+  },
+  "actionArchiveAria": {
+    "message": "بایگانی: $1"
+  },
+  "actionSpamAria": {
+    "message": "گزارش اسپم: $1"
+  },
+  "actionErrNeedsConnect": {
+    "message": "روش سریع (بدون تنظیمات) این بار کار نکرد. این حساب را در تنظیمات، بخش عملیات، وصل کنید تا از Gmail API استفاده شود."
+  },
+  "actionErrWebFailed": {
+    "message": "روش سریع کار نکرد. در تنظیمات، بخش عملیات، حالت را روی خودکار یا Gmail API بگذارید."
+  },
+  "actionModeLabel": {
+    "message": "روش انجام عملیات"
+  },
+  "actionModeAuto": {
+    "message": "خودکار: روش سریع، و اگر نشد Gmail API"
+  },
+  "actionModeWeb": {
+    "message": "فقط روش سریع (بدون تنظیمات)"
+  },
+  "actionModeApi": {
+    "message": "فقط Gmail API"
+  },
+  "actionModeHelp": {
+    "message": "حالت خودکار فقط برای حساب‌هایی که پایین‌تر وصل کرده‌اید سراغ Gmail API می‌رود."
+  },
+  "searchLabel": {
+    "message": "جست‌وجو در Gmail"
+  },
+  "searchPlaceholder": {
+    "message": "جست‌وجوی ایمیل"
+  },
+  "compose": {
+    "message": "نوشتن ایمیل"
+  },
+  "back": {
+    "message": "بازگشت"
+  },
+  "openInGmail": {
+    "message": "باز کردن در Gmail"
+  },
+  "loadingMessage": {
+    "message": "در حال بارگذاری پیام…"
+  },
+  "readerError": {
+    "message": "بارگذاری این پیام ممکن نشد. در Gmail بازش کنید."
+  },
+  "readerEmpty": {
+    "message": "(این پیام متنی ندارد.)"
+  },
+  "messageBody": {
+    "message": "متن پیام"
+  },
+  "replyLabel": {
+    "message": "پاسخ"
+  },
+  "replyPlaceholder": {
+    "message": "پاسخ به $1…"
+  },
+  "send": {
+    "message": "ارسال"
+  },
+  "sending": {
+    "message": "در حال ارسال…"
+  },
+  "replySent": {
+    "message": "پاسخ ارسال شد."
+  },
+  "replyFailed": {
+    "message": "ارسال نشد. دوباره امتحان کنید یا در Gmail پاسخ دهید."
   }
 }

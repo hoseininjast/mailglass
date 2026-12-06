@@ -1,9 +1,10 @@
 // @ts-check
+import { ACTIONS, isAction } from './actions.js';
+
 /**
- * Minimal Gmail API client for the two supported actions. Works on whole
- * conversations, like Gmail's own UI: "mark as read" clears UNREAD on the
- * thread, "delete" moves the thread to Trash (recoverable for 30 days).
- * Permanent deletion is deliberately not offered.
+ * Minimal Gmail API client. Actions work on whole conversations, like
+ * Gmail's own UI (see actions.js). "Delete" moves the thread to Trash
+ * (recoverable for 30 days); permanent deletion is deliberately not offered.
  */
 
 export const API_ORIGIN = 'https://gmail.googleapis.com';
@@ -105,15 +106,185 @@ async function threadIdOf(fetchImpl, token, messageId) {
  * @param {typeof fetch} fetchImpl
  * @param {string} token
  * @param {string} messageId
- * @param {'read' | 'trash'} action
+ * @param {string} action One of ACTION_IDS
  */
 export async function applyAction(fetchImpl, token, messageId, action) {
+  if (!isAction(action)) throw new GmailApiError('bad-action', 0);
+  const def = ACTIONS[action];
   const threadId = await threadIdOf(fetchImpl, token, messageId);
-  if (action === 'read') {
-    await call(fetchImpl, token, `/threads/${threadId}/modify`, { method: 'POST', body: { removeLabelIds: ['UNREAD'] } });
-  } else if (action === 'trash') {
+  if (def.trash) {
     await call(fetchImpl, token, `/threads/${threadId}/trash`, { method: 'POST' });
-  } else {
-    throw new GmailApiError('bad-action', 0);
+    return;
   }
+  await call(fetchImpl, token, `/threads/${threadId}/modify`, {
+    method: 'POST',
+    body: { addLabelIds: def.add, removeLabelIds: def.remove },
+  });
+}
+
+// ------------------------------------------------------------ read / reply
+
+/** Upper bound on a message body we hand to the popup. */
+const MAX_BODY_CHARS = 200_000;
+
+/** @param {string} data base64url */
+function b64urlToBytes(data) {
+  const b64 = data.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+/** @param {Uint8Array} bytes @param {string} charset */
+function decodeText(bytes, charset) {
+  try {
+    return new TextDecoder(charset || 'utf-8').decode(bytes);
+  } catch {
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+}
+
+/**
+ * Pick the readable body of a Gmail API message payload: the first
+ * text/plain part, else the first text/html part (returned as HTML for the
+ * popup to convert to plain text; it is never rendered as HTML).
+ * @param {any} payload
+ * @returns {{ kind: 'text' | 'html' | 'none', body: string }}
+ */
+export function extractBody(payload) {
+  /** @type {any[]} */
+  const stack = [payload];
+  let html = null;
+  let guard = 0;
+  while (stack.length && guard++ < 500) {
+    const part = stack.shift();
+    if (!part || typeof part !== 'object') continue;
+    const mime = String(part.mimeType || '').toLowerCase();
+    if (Array.isArray(part.parts)) stack.push(...part.parts);
+    const data = part.body?.data;
+    if (typeof data !== 'string' || !data) continue;
+    const ct = (part.headers || []).find((h) => /^content-type$/i.test(h?.name))?.value || '';
+    const charset = /charset="?([\w-]+)"?/i.exec(ct)?.[1] || 'utf-8';
+    if (mime === 'text/plain') return { kind: 'text', body: decodeText(b64urlToBytes(data), charset).slice(0, MAX_BODY_CHARS) };
+    if (mime === 'text/html' && html === null) html = decodeText(b64urlToBytes(data), charset).slice(0, MAX_BODY_CHARS);
+  }
+  return html !== null ? { kind: 'html', body: html } : { kind: 'none', body: '' };
+}
+
+/**
+ * @param {any[]} headers
+ * @param {string} name
+ */
+function header(headers, name) {
+  const h = (headers || []).find((x) => typeof x?.name === 'string' && x.name.toLowerCase() === name.toLowerCase());
+  return typeof h?.value === 'string' ? h.value : '';
+}
+
+/**
+ * @typedef {Object} MessageView
+ * @property {string} threadId
+ * @property {string} subject
+ * @property {string} from
+ * @property {string} to
+ * @property {string} date
+ * @property {string} replyTo   Bare address to reply to
+ * @property {string} messageIdHeader RFC 5322 Message-ID
+ * @property {string} references
+ * @property {'text' | 'html' | 'none'} kind
+ * @property {string} body
+ */
+
+/**
+ * @param {typeof fetch} fetchImpl
+ * @param {string} token
+ * @param {string} messageId
+ * @returns {Promise<MessageView>}
+ */
+export async function getMessage(fetchImpl, token, messageId) {
+  if (!HEX_ID_RE.test(messageId)) throw new GmailApiError('bad-id', 0);
+  const m = await call(fetchImpl, token, `/messages/${messageId}?format=full`);
+  const headers = m?.payload?.headers || [];
+  const { kind, body } = extractBody(m?.payload);
+  return {
+    threadId: typeof m?.threadId === 'string' && HEX_ID_RE.test(m.threadId) ? m.threadId : '',
+    subject: header(headers, 'Subject'),
+    from: header(headers, 'From'),
+    to: header(headers, 'To'),
+    date: header(headers, 'Date'),
+    replyTo: bareAddress(header(headers, 'Reply-To') || header(headers, 'From')),
+    messageIdHeader: header(headers, 'Message-ID') || header(headers, 'Message-Id'),
+    references: header(headers, 'References'),
+    kind,
+    body,
+  };
+}
+
+/**
+ * The address part of "Name <a@b.c>" or "a@b.c" (first one only), or "".
+ * @param {string} value
+ */
+export function bareAddress(value) {
+  const m = /<([^<>\s@]+@[^<>\s@]+)>/.exec(value) || /([^\s<>",;:]+@[^\s<>",;:]+)/.exec(value);
+  return m ? m[1] : '';
+}
+
+/** Remove CR/LF so a value can never start a new header. @param {string} v */
+const oneLine = (v) => String(v).replace(/[\r\n]+/g, ' ').trim();
+
+/** RFC 2047 encode when needed. @param {string} v */
+function encodeHeaderWord(v) {
+  if (/^[\x20-\x7e]*$/.test(v)) return v;
+  return `=?UTF-8?B?${toBase64(new TextEncoder().encode(v))}?=`;
+}
+
+/** @param {Uint8Array} bytes */
+function toBase64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+/**
+ * Build a plain-text reply as a base64url RFC 5322 message for messages.send.
+ * Every header value is single-line; the body is base64 (UTF-8).
+ * @param {{ to: string, subject: string, inReplyTo: string, references: string, text: string }} p
+ * @returns {string}
+ */
+export function buildReplyRaw({ to, subject, inReplyTo, references, text }) {
+  const addr = bareAddress(oneLine(to));
+  if (!addr) throw new GmailApiError('no-recipient', 0);
+  const subj = oneLine(subject);
+  const reSubject = /^re:/i.test(subj) ? subj : `Re: ${subj}`;
+  const msgId = oneLine(inReplyTo);
+  const refs = oneLine([references, msgId].filter(Boolean).join(' ')).slice(0, 4000);
+  const lines = [
+    `To: ${addr}`,
+    `Subject: ${encodeHeaderWord(reSubject)}`,
+    ...(msgId ? [`In-Reply-To: ${msgId}`] : []),
+    ...(refs ? [`References: ${refs}`] : []),
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    (toBase64(new TextEncoder().encode(String(text))).match(/.{1,76}/g) || ['']).join('\r\n'),
+  ];
+  return toBase64(new TextEncoder().encode(lines.join('\r\n'))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * Send a reply in the same conversation.
+ * @param {typeof fetch} fetchImpl
+ * @param {string} token
+ * @param {MessageView} original
+ * @param {string} text
+ */
+export async function sendReply(fetchImpl, token, original, text) {
+  if (!original.threadId) throw new GmailApiError('bad-response', 200);
+  const raw = buildReplyRaw({
+    to: original.replyTo,
+    subject: original.subject,
+    inReplyTo: original.messageIdHeader,
+    references: original.references,
+    text,
+  });
+  await call(fetchImpl, token, '/messages/send', { method: 'POST', body: { raw, threadId: original.threadId } });
 }

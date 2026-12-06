@@ -1,6 +1,7 @@
 // @ts-check
 import { THEME_IDS, ACCENT_IDS, ACCOUNT_COLORS } from './themes.js';
 import { isValidClientId } from './gauth.js';
+import { ACTION_MODES } from './actions.js';
 
 /**
  * @typedef {Object} AccountPrefs
@@ -18,7 +19,8 @@ import { isValidClientId } from './gauth.js';
  * @property {string} accent  One of ACCENT_IDS
  * @property {number} dndUntil Epoch ms; 0 = Do Not Disturb off
  * @property {boolean} effects Glass effects (blur, color wash); off = solid, cheapest to draw
- * @property {string} oauthClientId User's own OAuth client ID ("" = actions unavailable)
+ * @property {string} oauthClientId User's own OAuth client ID ("" = API actions unavailable)
+ * @property {string} actionMode 'auto' (web first, API fallback) | 'web' | 'api'
  * @property {Record<string, AccountPrefs>} accounts Keyed by lowercase address
  */
 
@@ -31,6 +33,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   dndUntil: 0,
   effects: true,
   oauthClientId: '',
+  actionMode: 'auto',
   accounts: {},
 });
 
@@ -63,6 +66,7 @@ export function normalizeSettings(raw) {
     accent: typeof r.accent === 'string' && ACCENT_IDS.includes(r.accent) ? r.accent : DEFAULT_SETTINGS.accent,
     dndUntil: Number.isFinite(r.dndUntil) && Number(r.dndUntil) > 0 ? Number(r.dndUntil) : 0,
     effects: typeof r.effects === 'boolean' ? r.effects : DEFAULT_SETTINGS.effects,
+    actionMode: typeof r.actionMode === 'string' && ACTION_MODES.includes(r.actionMode) ? r.actionMode : DEFAULT_SETTINGS.actionMode,
     oauthClientId: typeof r.oauthClientId === 'string' && isValidClientId(r.oauthClientId) ? r.oauthClientId.trim() : '',
     accounts,
   };

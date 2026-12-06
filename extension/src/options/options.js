@@ -265,6 +265,9 @@ async function connect(email, button) {
 
 /** @param {Settings} s */
 function renderClientId(s) {
+  const mode = /** @type {HTMLSelectElement} */ ($('action-mode'));
+  mode.value = s.actionMode;
+  mode.onchange = () => save((x) => ({ ...x, actionMode: mode.value }));
   const input = /** @type {HTMLInputElement} */ ($('client-id'));
   if (document.activeElement !== input) input.value = s.oauthClientId;
   /** @type {HTMLInputElement} */ ($('redirect-uri')).value = chrome.identity.getRedirectURL();

@@ -293,10 +293,10 @@
     "message": "That didn't work. Try again, or open it in Gmail."
   },
   "sectionActions": {
-    "message": "Mark as read and delete"
+    "message": "Actions: read, archive, spam, delete"
   },
   "actionsIntro": {
-    "message": "Optional. Lets Pigeonhole mark conversations as read and move them to Trash through the Gmail API. You need your own free OAuth client from Google Cloud; the README explains how. Counting and notifications keep working without it."
+    "message": "Pigeonhole can act on messages in two ways. The quick method needs no setup: it uses your Gmail session the way Gmail's own page does. It is unofficial, so every action is double-checked. The Gmail API is official and also lets you read full messages and reply inside the popup; it needs your own free OAuth client ID from Google Cloud (see the README)."
   },
   "clientIdLabel": {
     "message": "OAuth client ID"
@@ -351,5 +351,83 @@
   },
   "connectErrGeneric": {
     "message": "Couldn't connect ($1)."
+  },
+  "actionArchive": {
+    "message": "Archive"
+  },
+  "actionSpam": {
+    "message": "Report spam"
+  },
+  "actionArchiveAria": {
+    "message": "Archive: $1"
+  },
+  "actionSpamAria": {
+    "message": "Report spam: $1"
+  },
+  "actionErrNeedsConnect": {
+    "message": "The quick (no-setup) method didn't work for this. Connect this account in Settings → Actions to use the Gmail API instead."
+  },
+  "actionErrWebFailed": {
+    "message": "The quick method didn't work. Switch Settings → Actions to Automatic or Gmail API."
+  },
+  "actionModeLabel": {
+    "message": "How actions are carried out"
+  },
+  "actionModeAuto": {
+    "message": "Automatic: quick method, Gmail API if it fails"
+  },
+  "actionModeWeb": {
+    "message": "Quick method only (no setup)"
+  },
+  "actionModeApi": {
+    "message": "Gmail API only"
+  },
+  "actionModeHelp": {
+    "message": "Automatic falls back to the Gmail API only for accounts you connected below."
+  },
+  "searchLabel": {
+    "message": "Search Gmail"
+  },
+  "searchPlaceholder": {
+    "message": "Search mail"
+  },
+  "compose": {
+    "message": "Compose"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "openInGmail": {
+    "message": "Open in Gmail"
+  },
+  "loadingMessage": {
+    "message": "Loading message…"
+  },
+  "readerError": {
+    "message": "Couldn't load this message. Open it in Gmail instead."
+  },
+  "readerEmpty": {
+    "message": "(This message has no text content.)"
+  },
+  "messageBody": {
+    "message": "Message text"
+  },
+  "replyLabel": {
+    "message": "Reply"
+  },
+  "replyPlaceholder": {
+    "message": "Reply to $1…"
+  },
+  "send": {
+    "message": "Send"
+  },
+  "sending": {
+    "message": "Sending…"
+  },
+  "replySent": {
+    "message": "Reply sent."
+  },
+  "replyFailed": {
+    "message": "Couldn't send. Try again or reply in Gmail."
   }
 }

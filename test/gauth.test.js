@@ -92,7 +92,7 @@ test('mark as read clears UNREAD on the whole thread', async () => {
   });
   await applyAction(/** @type {any} */ (f), TOKEN, '18c0a1b2c3d4e5f6', 'read');
   assert.equal(calls.length, 2);
-  assert.deepEqual(JSON.parse(calls[1].body), { removeLabelIds: ['UNREAD'] });
+  assert.deepEqual(JSON.parse(calls[1].body), { addLabelIds: [], removeLabelIds: ['UNREAD'] });
   assert.ok(calls.every((c) => c.auth === `Bearer ${TOKEN}` && c.credentials === 'omit'), 'bearer token, never cookies');
 });
 

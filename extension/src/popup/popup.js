@@ -14,8 +14,8 @@ const ALL = '__all__';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
-/** @type {{ accounts: AccountState[], settings: Settings | null, meta: { lastPoll?: number, lastError?: string }, selected: string }} */
-const view = { accounts: [], settings: null, meta: {}, selected: ALL };
+/** @type {{ accounts: AccountState[], settings: Settings | null, meta: { lastPoll?: number, lastError?: string }, selected: string, reader: { email: string, entryId: string } | null }} */
+const view = { accounts: [], settings: null, meta: {}, selected: ALL, reader: null };
 
 async function load() {
   const [{ accounts, meta, ui }, settings] = await Promise.all([
@@ -56,7 +56,9 @@ function render() {
   renderDnd();
   renderTabs(accounts);
   renderBanner(accounts);
-  renderPanel(accounts);
+  $('tabs-wrap').hidden = $('tabs-wrap').hidden || !!view.reader;
+  if (view.reader) renderReader();
+  else renderPanel(accounts);
   renderUpdated();
   if (focusedId && document.activeElement === document.body) document.getElementById(focusedId)?.focus({ preventScroll: true });
 }
@@ -257,6 +259,12 @@ function messageRow(entry, account, now, showAccount) {
   if (entry.summary) btn.append(el('span', { className: 'msg-snippet', text: entry.summary, attrs: { dir: 'auto' } }));
   btn.setAttribute('aria-label', t('messageAria', [from, subject, formatFullTime(when, locale), name(account.email)]));
   btn.addEventListener('click', async () => {
+    if (apiConnected(account.email)) {
+      view.reader = { email: account.email, entryId: entry.id };
+      readerCache = null;
+      render();
+      return;
+    }
     await openInGmail(messageUrl(account.index, entry.link), account.index);
     window.close();
   });
@@ -267,7 +275,15 @@ function messageRow(entry, account, now, showAccount) {
 
 /** @param {string} email */
 function canAct(email) {
-  return !!view.settings?.oauthClientId && view.settings.accounts[email]?.actions === true;
+  const s = view.settings;
+  if (!s) return false;
+  return s.actionMode === 'api' ? !!s.oauthClientId && s.accounts[email]?.actions === true : true;
+}
+
+/** @param {string} email */
+function apiConnected(email) {
+  const s = view.settings;
+  return !!s?.oauthClientId && s.accounts[email]?.actions === true;
 }
 
 /**
@@ -279,12 +295,17 @@ function canAct(email) {
  */
 function actionButtons(entry, account, subject) {
   const box = el('div', { className: 'msg-actions' });
-  /** @type {[('read' | 'trash'), string, string][]} */
-  const defs = [['read', '#i-check', 'actionMarkReadAria'], ['trash', '#i-trash', 'actionDeleteAria']];
-  for (const [action, icon, labelKey] of defs) {
+  /** @type {[string, string, string, string][]} action, icon, visible label key, aria key */
+  const defs = [
+    ['read', '#i-check', 'actionMarkRead', 'actionMarkReadAria'],
+    ['archive', '#i-archive', 'actionArchive', 'actionArchiveAria'],
+    ['spam', '#i-spam', 'actionSpam', 'actionSpamAria'],
+    ['trash', '#i-trash', 'actionDelete', 'actionDeleteAria'],
+  ];
+  for (const [action, icon, labelKey, ariaKey] of defs) {
     const b = el('button', {
-      className: `act-btn${action === 'trash' ? ' danger' : ''}`,
-      attrs: { type: 'button', 'aria-label': t(labelKey, [subject]), title: t(action === 'read' ? 'actionMarkRead' : 'actionDelete') },
+      className: `act-btn${action === 'trash' || action === 'spam' ? ' danger' : ''}`,
+      attrs: { type: 'button', 'aria-label': t(ariaKey, [subject]), title: t(labelKey) },
     });
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'icon');
@@ -302,7 +323,7 @@ function actionButtons(entry, account, subject) {
 /**
  * @param {string} email
  * @param {string} entryId
- * @param {'read' | 'trash'} action
+ * @param {string} action
  * @param {HTMLElement} box
  */
 async function runAction(email, entryId, action, box) {
@@ -324,12 +345,7 @@ async function runAction(email, entryId, action, box) {
   }
   box.closest('li')?.classList.remove('pending');
   buttons.forEach((b) => { b.disabled = false; });
-  const banner = $('banner');
-  banner.className = 'banner glass';
-  banner.textContent = res?.error === 'reconnect' || res?.error === 'not-connected' ? t('actionErrReconnect', [name(email)])
-    : res?.error === 'not-found' ? t('actionErrNotFound')
-      : t('actionErrGeneric');
-  banner.hidden = false;
+  showError(res?.error, email);
 }
 
 /**
@@ -353,16 +369,202 @@ function stateBox(title, body, action) {
 }
 
 function renderUpdated() {
-  const out = $('updated');
+  const btn = $('refresh');
   const last = view.meta.lastPoll;
   if (!last) {
-    out.textContent = '';
+    btn.title = t('refresh');
     return;
   }
   const mins = Math.round((Date.now() - last) / 60000);
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-  out.textContent = t('updated', [mins < 1 ? t('justNow') : rtf.format(-mins, 'minute')]);
+  const updated = t('updated', [mins < 1 ? t('justNow') : rtf.format(-mins, 'minute')]);
+  btn.title = `${t('refresh')} · ${updated}`;
+  btn.setAttribute('aria-label', `${t('refresh')}. ${updated}`);
 }
+
+// ------------------------------------------------------------------ reader
+
+/** @type {{ key: string, state: 'loading' | 'ready' | 'error', message?: any, error?: string } | null} */
+let readerCache = null;
+
+/**
+ * Plain text from an HTML email body. DOMParser builds an inert document:
+ * no scripts run and nothing is fetched. Only text ever reaches the page.
+ * @param {string} html
+ */
+function htmlToText(html) {
+  const marked = html.replace(/<(br|\/p|\/div|\/li|\/tr|\/h[1-6]|\/blockquote)\b[^>]*>/gi, '$&\n');
+  const doc = new DOMParser().parseFromString(marked, 'text/html');
+  doc.querySelectorAll('script, style, head, title, noscript, template').forEach((n) => n.remove());
+  return (doc.body?.textContent || '').replace(/[ \t\u00a0]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function closeReader() {
+  view.reader = null;
+  readerCache = null;
+  render();
+}
+
+function renderReader() {
+  const panel = $('panel');
+  const r = view.reader;
+  if (!r) return;
+  const account = view.accounts.find((a) => a.email === r.email);
+  const entry = account?.entries.find((e) => e.id === r.entryId);
+  if (!account || !entry) {
+    closeReader();
+    return;
+  }
+  const key = `${r.email}|${r.entryId}`;
+  if (!readerCache || readerCache.key !== key) {
+    readerCache = { key, state: 'loading' };
+    chrome.runtime.sendMessage({ type: 'getMessage', email: r.email, entryId: r.entryId }).then(
+      (res) => {
+        if (readerCache?.key !== key) return;
+        readerCache = res?.ok ? { key, state: 'ready', message: res.message } : { key, state: 'error', error: res?.error || 'error' };
+        render();
+      },
+      () => {
+        if (readerCache?.key === key) readerCache = { key, state: 'error', error: 'error' };
+        render();
+      },
+    );
+  }
+
+  // Keep a half-typed reply across background re-renders.
+  const draft = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('reply-text'))?.value || '';
+  panel.replaceChildren();
+  const card = el('article', { className: 'reader glass' });
+
+  const top = el('div', { className: 'reader-top' });
+  const back = el('button', { className: 'icon-btn', attrs: { type: 'button', id: 'reader-back', 'aria-label': t('back'), title: t('back') } });
+  back.append(svgIcon('#i-back', 'icon icon-flip'));
+  back.addEventListener('click', closeReader);
+  const open = el('button', { className: 'link-btn', attrs: { type: 'button' } });
+  open.append(el('span', { text: t('openInGmail') }), svgIcon('#i-open', 'icon icon-sm'));
+  open.addEventListener('click', async () => {
+    await openInGmail(messageUrl(account.index, entry.link), account.index);
+    window.close();
+  });
+  top.append(back, open);
+  card.append(top);
+
+  const m = readerCache.state === 'ready' ? readerCache.message : null;
+  card.append(el('h2', { className: 'reader-subject', text: (m?.subject || entry.title) || t('noSubject'), attrs: { dir: 'auto' } }));
+  const meta = el('p', { className: 'reader-meta', attrs: { dir: 'auto' } });
+  meta.textContent = [m?.from || entry.authorName || entry.authorEmail, formatFullTime(entry.modified || entry.issued, locale)].filter(Boolean).join(' · ');
+  card.append(meta);
+
+  if (readerCache.state === 'loading') {
+    card.append(el('p', { className: 'state', text: t('loadingMessage') }));
+  } else if (readerCache.state === 'error') {
+    card.append(el('p', { className: 'reader-error', text: readerCache.error === 'reconnect' ? t('actionErrReconnect', [name(r.email)]) : t('readerError') }));
+  } else {
+    const text = m.kind === 'html' ? htmlToText(m.body) : m.kind === 'text' ? m.body : '';
+    card.append(el('div', { className: 'reader-body', text: text || t('readerEmpty'), attrs: { dir: 'auto', tabindex: '0', 'aria-label': t('messageBody') } }));
+  }
+
+  // Actions, with labels.
+  const acts = el('div', { className: 'reader-actions' });
+  for (const [action, icon, labelKey] of [['read', '#i-check', 'actionMarkRead'], ['archive', '#i-archive', 'actionArchive'], ['spam', '#i-spam', 'actionSpam'], ['trash', '#i-trash', 'actionDelete']]) {
+    const b = el('button', { className: `btn${action === 'trash' || action === 'spam' ? ' btn-danger' : ''}`, attrs: { type: 'button' } });
+    b.append(svgIcon(icon, 'icon icon-sm'), el('span', { text: t(labelKey) }));
+    b.addEventListener('click', async () => {
+      acts.querySelectorAll('button').forEach((x) => { /** @type {HTMLButtonElement} */ (x).disabled = true; });
+      const res = await chrome.runtime.sendMessage({ type: 'action', email: r.email, entryId: r.entryId, action }).catch(() => ({ ok: false }));
+      if (res?.ok) {
+        closeReader();
+      } else {
+        acts.querySelectorAll('button').forEach((x) => { /** @type {HTMLButtonElement} */ (x).disabled = false; });
+        showError(res?.error, r.email);
+      }
+    });
+    acts.append(b);
+  }
+  card.append(acts);
+
+  // Quick reply (plain text, same conversation).
+  if (readerCache.state === 'ready') {
+    const form = el('form', { className: 'reply' });
+    const label = el('label', { className: 'visually-hidden', text: t('replyLabel'), attrs: { for: 'reply-text' } });
+    const ta = el('textarea', { attrs: { id: 'reply-text', rows: '3', dir: 'auto', maxlength: '20000', placeholder: t('replyPlaceholder', [m.replyTo || '']) } });
+    ta.value = draft;
+    const send = el('button', { className: 'btn btn-primary', text: t('send'), attrs: { type: 'submit' } });
+    const status = el('p', { className: 'reply-status', attrs: { role: 'status' } });
+    form.append(label, ta, el('div', { className: 'reply-row' }));
+    form.lastElementChild?.append(status, send);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = ta.value.trim();
+      if (!text) return;
+      send.disabled = true;
+      status.textContent = t('sending');
+      const res = await chrome.runtime.sendMessage({ type: 'reply', email: r.email, entryId: r.entryId, text }).catch(() => ({ ok: false }));
+      send.disabled = false;
+      if (res?.ok) {
+        ta.value = '';
+        status.textContent = t('replySent');
+      } else {
+        status.textContent = res?.error === 'reconnect' ? t('actionErrReconnect', [name(r.email)]) : t('replyFailed');
+      }
+    });
+    card.append(form);
+  }
+  panel.append(card);
+}
+
+/** @param {string} href @param {string} cls */
+function svgIcon(href, cls) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', cls);
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', href);
+  svg.append(use);
+  return svg;
+}
+
+/** @param {string | undefined} error @param {string} email */
+function showError(error, email) {
+  const banner = $('banner');
+  banner.className = 'banner glass';
+  banner.textContent = error === 'reconnect' ? t('actionErrReconnect', [name(email)])
+    : error === 'needs-connect' ? t('actionErrNeedsConnect')
+      : error === 'web-failed' ? t('actionErrWebFailed')
+        : error === 'not-found' ? t('actionErrNotFound')
+          : t('actionErrGeneric');
+  banner.hidden = false;
+}
+
+// ---------------------------------------------------------- search, compose
+
+/** Account the footer actions apply to: the selected one, else the first ok one. */
+function targetAccount() {
+  const accounts = visibleAccounts();
+  return accounts.find((a) => a.email === (view.reader?.email || view.selected)) || accounts.find((a) => a.status === 'ok');
+}
+
+$('search').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = /** @type {HTMLInputElement} */ ($('search-q')).value.trim();
+  if (!q) return;
+  const index = targetAccount()?.index ?? 0;
+  await openInGmail(`https://mail.google.com/mail/u/${index}/#search/${encodeURIComponent(q)}`, index);
+  window.close();
+});
+
+$('compose').addEventListener('click', async () => {
+  const index = targetAccount()?.index ?? 0;
+  await openInGmail(`https://mail.google.com/mail/u/${index}/?view=cm&fs=1&tf=1`, index);
+  window.close();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && view.reader) {
+    e.preventDefault();
+    closeReader();
+  }
+});
 
 // --------------------------------------------------------- do not disturb
 
@@ -417,8 +619,7 @@ $('settings').addEventListener('click', () => {
   window.close();
 });
 $('open-gmail').addEventListener('click', async () => {
-  const accounts = visibleAccounts();
-  const target = accounts.find((a) => a.email === view.selected) || accounts.find((a) => a.status === 'ok');
+  const target = targetAccount();
   const index = target ? target.index : 0;
   await openInGmail(inboxUrl(index), index);
   window.close();
