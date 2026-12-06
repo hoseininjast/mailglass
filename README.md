@@ -17,6 +17,11 @@ stays free.
 ## Features
 
 - Toolbar badge with the total unread count across enabled accounts (999+ cap)
+- Act on mail from the popup or a notification: mark as read, archive,
+  report spam, move to Trash (see [Actions](#actions-two-ways))
+- With the optional Gmail API connection: read the full message and send a
+  quick reply inside the popup
+- Search Gmail and compose a new message from the popup footer
 - Popup with an account switcher (All + each account, with its own color),
   unread list (sender, subject, snippet, time), per-account counts, refresh
 - Desktop notifications for new mail; more than three new messages in one
@@ -83,6 +88,47 @@ poll promise used to merge concurrent refreshes, which is safe to lose.
 | signed-out | No longer signed in at any index | "Signed out" in the switcher; sign-in button |
 | error | Gmail unreachable or returned something unexpected | Red badge and a message in the popup; the last known messages stay visible. No error notifications. |
 
+## Actions (two ways)
+
+| | Quick method (default, no setup) | Gmail API (optional) |
+| --- | --- | --- |
+| How | Sends the same request Gmail's own page sends, with your existing session (`GMAIL_AT` cookie + the page's `ik` id) | Official API with your own OAuth client ID |
+| Setup | None | One-time Google Cloud setup (below) |
+| Mark as read, archive, spam, Trash | Yes | Yes |
+| Read full message + reply in popup | No | Yes |
+| Stability | **Unofficial and untested by the author against a live account**; can break whenever Gmail changes | Stable, documented |
+
+In **Automatic** mode (the default) Pigeonhole tries the quick method first
+and **verifies** it by re-reading the inbox feed. If the message did not
+change, it retries through the Gmail API for accounts you connected, and
+otherwise tells you to connect. After a failed quick attempt it goes straight
+to the API for six hours. You can force either method in Settings.
+
+Actions always apply to the whole conversation, like Gmail. "Delete" moves
+it to Trash (recoverable for 30 days); permanent deletion is not offered.
+
+### Gmail API setup (once, about 5 minutes)
+
+1. Create a project at <https://console.cloud.google.com/projectcreate>.
+2. Enable the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com).
+3. [Google Auth Platform](https://console.cloud.google.com/auth/overview) →
+   *Get started*: app name `Pigeonhole` (do not use "Gmail"/"Google"),
+   your email as support and developer contact, audience **External**.
+   Leave the logo empty (a logo forces Google's review).
+4. *Data Access* → add the scope `https://www.googleapis.com/auth/gmail.modify`.
+5. *Audience* → either keep **Testing** and add your own addresses as test
+   users (Google then asks you to re-approve every 7 days), or fill in the
+   Branding links (a home page and privacy policy, e.g. this repository's
+   GitHub Pages site) and **Publish**. Google will say the app "requires
+   verification": for personal use you can skip that; you will see an
+   "unverified app" screen once per account (Advanced → continue).
+6. *Clients* → *Create client* → **Web application** → authorized redirect
+   URI: `https://plcmjlfgdnbjeholilecojpfmfkkhpde.chromiumapp.org/`
+   (Settings shows it with a Copy button). Copy the **Client ID**; the
+   client secret is not used.
+7. In Pigeonhole Settings → Actions, paste the Client ID, Save, then press
+   *Connect for actions* on each account.
+
 ## Privacy
 
 Nothing leaves your browser except the feed requests to `mail.google.com`,
@@ -98,12 +144,15 @@ sync server. See [PRIVACY.md](PRIVACY.md).
 | `alarms` | Wake the service worker every 1–15 minutes to check mail. |
 | `notifications` | Show desktop notifications for new messages. |
 | `storage` | Keep settings, account list, unread messages and seen ids on this device. |
-| host `https://mail.google.com/*` | Read the Atom feed with your existing session, and find an already-open Gmail tab to reuse when you open a message. No other site is accessible. |
+| host `https://mail.google.com/*` | Read the Atom feed with your existing session, perform quick-method actions, and find an already-open Gmail tab to reuse when you open a message. |
+| `cookies` | Quick method only: read Gmail's `GMAIL_AT` anti-forgery token. Chrome limits this to hosts the extension has access to (mail.google.com); no other cookies are readable. |
+| `identity` | Optional Gmail API sign-in (`chrome.identity.launchWebAuthFlow`). Not used until you add a client ID and press Connect. |
+| host `https://gmail.googleapis.com/*` | Optional Gmail API calls (actions, reading, replying) with the token from that sign-in. |
 
-Not requested: `tabs`, `cookies`, `identity`, `<all_urls>`, `offscreen`,
-`scripting`, content scripts. The extension pages run under a strict CSP
+Not requested: `tabs`, `<all_urls>`, `offscreen`, `scripting`, content
+scripts. The extension pages run under a strict CSP
 (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self';
-connect-src https://mail.google.com`). There is no `eval`, no inline script
+connect-src https://mail.google.com https://gmail.googleapis.com`). There is no `eval`, no inline script
 and no `innerHTML` with feed data: all mail text is inserted with
 `textContent`, and links are rebuilt so that only `https://mail.google.com`
 URLs can ever be opened.
@@ -131,23 +180,29 @@ Requires Chrome 116 or newer (or another Chromium browser with MV3 support).
   address, so labels and colors survive reordering.
 - **Same browser profile only.** It sees only accounts signed in to this
   Chrome profile.
-- **Read-only.** v1 can only open messages in Gmail.
+- **Quick-method actions are unofficial** and could not be tested against a
+  live account while writing them; Automatic mode verifies each action and
+  falls back to the Gmail API.
+- Reading full messages and replying need the Gmail API connection.
+  HTML emails are shown as plain text (never rendered) for safety.
+- Snooze has no API, so it is not available.
 - Third-party-cookie or tracking-protection settings that block cookies for
   extension requests to `mail.google.com` will make every account look
   signed out.
 
-## Future work
+## Design notes: why two action methods
 
-Mark as read, archive and delete are intentionally **not** in v1. The two
-realistic ways to add them have real costs:
+Both realistic ways to act on mail have costs:
 
 | Approach | Pros | Cons |
 | --- | --- | --- |
 | Gmail API + OAuth (`chrome.identity`) | Official, stable, precise, supports labels/categories | Needs a Google Cloud project and OAuth client, the restricted `gmail.modify` scope, Google's verification/security assessment for public distribution, and the `identity` permission; per-account consent |
 | Replaying Gmail web-UI requests | No OAuth setup | Undocumented, breaks without warning, needs per-session tokens scraped from Gmail pages and broader permissions; high maintenance and security risk |
 
-Other ideas: label/category selection (needs the API), per-account
-notification sounds, Firefox port.
+## Future work
+
+Label/category selection (API), attachments in the reader, per-account
+notification sounds, a Firefox port.
 
 ## Development
 

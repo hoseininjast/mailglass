@@ -28,6 +28,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Actions on messages from the popup and from notifications: mark as read,
+  archive, report spam, move to Trash. Two methods: a no-setup "quick
+  method" (Gmail's own web requests, verified against the feed after each
+  action) and the official Gmail API with your own OAuth client ID.
+  Automatic mode (default) tries the quick method, then the API.
+- With the Gmail API connected: read the full message (shown as plain text)
+  and send a quick reply inside the popup.
+- Search Gmail and compose from the popup footer.
+- New permissions: `cookies` (Gmail's anti-forgery token, mail.google.com
+  only), `identity` and `https://gmail.googleapis.com/*` (optional API).
+
 - "Glass effects" setting to turn blur and the color wash off on slow
   computers; the OS "reduce transparency" preference is respected too.
 
