@@ -17,6 +17,10 @@ All notable changes to this project are documented here. The format follows
 - Accounts are shown by the part before "@" unless you set a label; the
   full address is kept when two accounts share the same local part.
 
+- The manifest now pins the extension ID with a public key, so the OAuth
+  redirect URI is stable. Existing unpacked installs get a new ID: remove the
+  old copy and load the folder again (settings start fresh).
+
 ### Fixed
 
 - Keyboard focus is kept when a background check refreshes the popup.

@@ -174,6 +174,12 @@ scripts/pack.sh
 .github/workflows/release.yml  ← builds the zip on a v* tag
 ```
 
+Extension ID: `manifest.json` contains a public `key`, so every unpacked
+copy gets the same ID (`plcmjlfgdnbjeholilecojpfmfkkhpde`) and therefore the
+same OAuth redirect URI (`https://plcmjlfgdnbjeholilecojpfmfkkhpde.chromiumapp.org/`).
+This is a public key, not a secret; the matching private key was not kept,
+because it is only needed to sign `.crx` files, which this project does not use.
+
 Releasing: bump `version` in `extension/manifest.json`, update
 `CHANGELOG.md`, commit, then `git tag v1.2.3 && git push --tags`. The
 workflow runs the tests, checks the tag matches the manifest and attaches the
