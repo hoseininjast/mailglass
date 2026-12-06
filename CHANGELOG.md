@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- New glass design: rounded translucent panels over a soft color wash,
+  sticky blurred header and footer, sender avatars with account colors,
+  pill account switcher, iOS-style switches, refreshed options page.
+- The account name is shown on each row of the "All" list.
+- Contrast tests now check the actual composited colors of every surface.
+
+### Added
+
+- "Glass effects" setting to turn blur and the color wash off on slow
+  computers; the OS "reduce transparency" preference is respected too.
+
 ## [1.0.0] - 2026-12-07
 
 ### Added

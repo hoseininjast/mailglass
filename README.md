@@ -26,11 +26,21 @@ stays free.
   that account, or a new tab
 - Per-account enable/disable, display name and color
 - Check interval from 1 to 15 minutes
+- Glass look: translucent rounded panels over a soft color wash, sticky
+  blurred header and footer, sender avatars, iOS-style switches
 - 6 themes plus "match system" (Light, Paper, Dark, AMOLED black, Forest,
   High contrast) and 6 accent colors, all free
+- Light on old hardware: the wash is one static fixed layer, blur is only
+  used on the two small sticky bars, animations are opacity/transform only,
+  and a "Glass effects" switch (plus the OS "reduce transparency" setting)
+  turns everything solid
 - English and Persian, full right-to-left layout, locale-aware dates
-- Keyboard navigation, visible focus, WCAG AA contrast verified by tests for
-  every theme × accent, respects `prefers-reduced-motion`
+- Keyboard navigation, visible focus, respects `prefers-reduced-motion` and
+  `prefers-reduced-transparency`
+- WCAG AA contrast verified by tests for every theme × accent, measured on
+  the actual composited colors (glass over each part of the color wash,
+  hover and selected states, nested panels, and the sticky bars with text
+  scrolling underneath)
 
 ## How it works
 
