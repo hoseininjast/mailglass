@@ -19,7 +19,7 @@
 import { discoverAccounts, createNetworkFetcher, messageUrl, inboxUrl } from './lib/accounts.js';
 import { planNotifications, badgeText } from './lib/detect.js';
 import { mergeDiscovery, collectFresh, totalUnread, overallStatus } from './lib/poll.js';
-import { loadSettings, normalizeSettings, withAccountDefaults, isDndActive, isEnabled } from './lib/settings.js';
+import { loadSettings, normalizeSettings, withAccountDefaults, isDndActive, isEnabled, accountDisplayName } from './lib/settings.js';
 import { resolveTheme } from './lib/themes.js';
 import { openInGmail } from './lib/tabs.js';
 
@@ -126,7 +126,7 @@ async function refreshBadgeFromStorage() {
  * @param {string} email
  */
 function accountName(accounts, settings, email) {
-  return settings.accounts[email]?.label || email;
+  return accountDisplayName(email, settings, accounts.map((a) => a.email));
 }
 
 /**

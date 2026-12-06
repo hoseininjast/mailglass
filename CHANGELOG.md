@@ -12,6 +12,14 @@ All notable changes to this project are documented here. The format follows
   sticky blurred header and footer, sender avatars with account colors,
   pill account switcher, iOS-style switches, refreshed options page.
 - The account name is shown on each row of the "All" list.
+- Wider popup (460 px); accounts sit in one row that scrolls sideways
+  (mouse wheel, trackpad, keyboard).
+- Accounts are shown by the part before "@" unless you set a label; the
+  full address is kept when two accounts share the same local part.
+
+### Fixed
+
+- Keyboard focus is kept when a background check refreshes the popup.
 - Contrast tests now check the actual composited colors of every surface.
 
 ### Added

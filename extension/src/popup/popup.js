@@ -2,7 +2,7 @@
 import { localize, initTheme, t, el, errorText, locale } from '../shared/page.js';
 import { messageUrl, inboxUrl, GMAIL_ORIGIN } from '../lib/accounts.js';
 import { formatMessageTime, formatFullTime, formatCount } from '../lib/format.js';
-import { loadSettings, updateSettings, startOfTomorrow, isEnabled } from '../lib/settings.js';
+import { loadSettings, updateSettings, startOfTomorrow, isEnabled, accountDisplayName } from '../lib/settings.js';
 import { openInGmail } from '../lib/tabs.js';
 
 /** @typedef {import('../lib/poll.js').AccountState} AccountState */
@@ -31,7 +31,8 @@ async function load() {
 
 /** @param {string} email */
 function name(email) {
-  return view.settings?.accounts[email]?.label || email;
+  const all = view.accounts.map((a) => a.email);
+  return view.settings ? accountDisplayName(email, view.settings, all) : email;
 }
 
 /** @param {string} email */
@@ -47,6 +48,9 @@ function visibleAccounts() {
 // ------------------------------------------------------------------ render
 
 function render() {
+  // Re-rendering replaces the tab and row buttons; keep keyboard focus on
+  // the same tab / message when a background poll updates the data.
+  const focusedId = document.activeElement instanceof HTMLElement && document.activeElement.id ? document.activeElement.id : '';
   const accounts = visibleAccounts();
   if (view.selected !== ALL && !accounts.some((a) => a.email === view.selected)) view.selected = ALL;
   renderDnd();
@@ -54,6 +58,7 @@ function render() {
   renderBanner(accounts);
   renderPanel(accounts);
   renderUpdated();
+  if (focusedId && document.activeElement === document.body) document.getElementById(focusedId)?.focus({ preventScroll: true });
 }
 
 /** @param {AccountState[]} accounts */
@@ -70,6 +75,8 @@ function renderTabs(accounts) {
     const state = a.status === 'signed-out' ? t('stateSignedOutShort') : a.status === 'error' ? '!' : '';
     tabs.append(makeTab(a.email, name(a.email), a.unread, color(a.email), state));
   }
+  tabs.classList.toggle('overflowing', tabs.scrollWidth > tabs.clientWidth + 1);
+  document.getElementById(`tab-${view.selected}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 /**
@@ -227,7 +234,7 @@ function initial(name) {
  */
 function messageRow(entry, account, now, showAccount) {
   const li = el('li');
-  const btn = el('button', { className: 'msg', attrs: { type: 'button' } });
+  const btn = el('button', { className: 'msg', attrs: { type: 'button', id: `msg-${account.email}-${entry.id}` } });
   const from = entry.authorName || entry.authorEmail || t('unknownSender');
   const avatar = el('span', { className: 'avatar', text: initial(from), attrs: { 'aria-hidden': 'true' } });
   avatar.style.setProperty('--dot', color(account.email));
@@ -350,6 +357,15 @@ $('open-gmail').addEventListener('click', async () => {
 });
 
 // --------------------------------------------------------------- keyboard
+
+// A vertical mouse wheel scrolls the one-row account strip sideways.
+$('tabs').addEventListener('wheel', (e) => {
+  const strip = $('tabs');
+  if (strip.scrollWidth <= strip.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  const rtl = document.documentElement.dir === 'rtl';
+  strip.scrollLeft += rtl ? -e.deltaY : e.deltaY;
+}, { passive: false });
 
 $('tabs').addEventListener('keydown', (e) => {
   const tabs = /** @type {HTMLElement[]} */ ([...$('tabs').querySelectorAll('[role="tab"]')]);

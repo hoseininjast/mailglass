@@ -118,6 +118,32 @@ export function startOfTomorrow(now) {
   return d.getTime();
 }
 
+/**
+ * Compact account name: the part before "@" (so "ali.rezaei@example.com"
+ * shows as "ali.rezaei"). If another known account has the same local part
+ * (e.g. ali@example.net and ali@example.org) the full address is kept so the
+ * two stay distinguishable.
+ * @param {string} email
+ * @param {string[]} allEmails
+ */
+export function shortAccountName(email, allEmails) {
+  const at = email.lastIndexOf('@');
+  if (at <= 0) return email;
+  const local = email.slice(0, at);
+  const clash = allEmails.some((other) => other !== email && other.slice(0, other.lastIndexOf('@')) === local);
+  return clash ? email : local;
+}
+
+/**
+ * Name to show for an account: the user's label if set, else the short name.
+ * @param {string} email
+ * @param {Settings} settings
+ * @param {string[]} allEmails
+ */
+export function accountDisplayName(email, settings, allEmails) {
+  return settings.accounts[email]?.label || shortAccountName(email, allEmails);
+}
+
 /** @param {string} email @param {Settings} settings */
 export function isEnabled(email, settings) {
   return settings.accounts[email]?.enabled !== false;

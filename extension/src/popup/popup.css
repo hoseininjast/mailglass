@@ -1,6 +1,7 @@
 /* Popup: sticky glass header/footer, content scrolls underneath them. */
+/* Chrome caps extension popups at 800×600. */
 body {
-  width: 392px;
+  width: 460px;
   min-height: 220px;
   max-height: 600px;
   overflow-y: auto;
@@ -110,6 +111,8 @@ body {
 /* ---- content ---- */
 .content {
   display: grid;
+  /* minmax(0, 1fr): never let the scrolling tab row widen the popup. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-2) 8px;
 }
@@ -125,21 +128,39 @@ body {
 /* ---- account switcher ---- */
 .tabs {
   padding: 5px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--pill);
 }
 
+/* One row; scrolls sideways (wheel, trackpad, keyboard), edges fade out. */
 .tabs-inner {
   display: flex;
-  flex-wrap: wrap;
   gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  padding-inline: 2px;
+}
+
+.tabs-inner::-webkit-scrollbar {
+  display: none;
+}
+
+/* No fade when nothing overflows. */
+.tabs-inner:not(.overflowing) {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .tab {
+  flex: none;
+  scroll-snap-align: start;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 32px;
-  max-width: 100%;
   padding: 0 12px;
   border: 1px solid transparent;
   border-radius: var(--pill);
@@ -164,7 +185,7 @@ body {
 .tab-name {
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 150px;
+  max-width: 130px;
 }
 
 .tab-count {
@@ -291,7 +312,7 @@ li + li .msg::before {
 }
 
 .msg-account {
-  max-width: 90px;
+  max-width: 110px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
