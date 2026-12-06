@@ -100,9 +100,8 @@ body {
 .tabs {
   display: flex;
   gap: var(--space-1);
+  flex-wrap: wrap;
   padding: var(--space-2) var(--space-3);
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .tab {
