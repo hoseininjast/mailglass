@@ -1,11 +1,13 @@
 // @ts-check
 import { THEME_IDS, ACCENT_IDS, ACCOUNT_COLORS } from './themes.js';
+import { isValidClientId } from './gauth.js';
 
 /**
  * @typedef {Object} AccountPrefs
  * @property {boolean} enabled
  * @property {string} label   User-chosen display name ("" = use the address)
  * @property {string} color   One of ACCOUNT_COLORS
+ * @property {boolean} actions Connected with Google for mark-as-read / delete
  */
 
 /**
@@ -16,6 +18,7 @@ import { THEME_IDS, ACCENT_IDS, ACCOUNT_COLORS } from './themes.js';
  * @property {string} accent  One of ACCENT_IDS
  * @property {number} dndUntil Epoch ms; 0 = Do Not Disturb off
  * @property {boolean} effects Glass effects (blur, color wash); off = solid, cheapest to draw
+ * @property {string} oauthClientId User's own OAuth client ID ("" = actions unavailable)
  * @property {Record<string, AccountPrefs>} accounts Keyed by lowercase address
  */
 
@@ -27,6 +30,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   accent: 'blue',
   dndUntil: 0,
   effects: true,
+  oauthClientId: '',
   accounts: {},
 });
 
@@ -59,6 +63,7 @@ export function normalizeSettings(raw) {
     accent: typeof r.accent === 'string' && ACCENT_IDS.includes(r.accent) ? r.accent : DEFAULT_SETTINGS.accent,
     dndUntil: Number.isFinite(r.dndUntil) && Number(r.dndUntil) > 0 ? Number(r.dndUntil) : 0,
     effects: typeof r.effects === 'boolean' ? r.effects : DEFAULT_SETTINGS.effects,
+    oauthClientId: typeof r.oauthClientId === 'string' && isValidClientId(r.oauthClientId) ? r.oauthClientId.trim() : '',
     accounts,
   };
 }
@@ -75,6 +80,7 @@ export function normalizeAccountPrefs(raw, position) {
     enabled: typeof p.enabled === 'boolean' ? p.enabled : true,
     label: typeof p.label === 'string' ? p.label.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, MAX_LABEL) : '',
     color: typeof p.color === 'string' && ACCOUNT_COLORS.includes(p.color) ? p.color : fallbackColor,
+    actions: p.actions === true,
   };
 }
 

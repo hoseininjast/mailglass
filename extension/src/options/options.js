@@ -3,6 +3,8 @@ import { localize, initTheme, t, el, locale } from '../shared/page.js';
 import { THEME_IDS, ACCENTS, ACCENT_IDS, ACCOUNT_COLORS, resolveTheme, rgba } from '../lib/themes.js';
 import { loadSettings, updateSettings, MIN_POLL, MAX_POLL, MAX_LABEL } from '../lib/settings.js';
 import { formatCount } from '../lib/format.js';
+import { authorize, forgetToken, isValidClientId } from '../lib/gauth.js';
+import { profileEmail } from '../lib/gmailapi.js';
 
 /** @typedef {import('../lib/poll.js').AccountState} AccountState */
 /** @typedef {import('../lib/settings.js').Settings} Settings */
@@ -130,6 +132,8 @@ function renderAccounts(s, accounts) {
     enabledLabel.append(el('span', { className: 'visually-hidden', text: t('enableAccount') + ' ' }), el('span', { className: 'account-email', text: a.email }));
     const status = el('span', { className: `account-status${a.status === 'ok' ? '' : ' bad'}`, text: statusText(a) });
     top.append(enabled, enabledLabel, status);
+    li.append(top);
+    if (a.status === 'ok' && s.oauthClientId) li.append(connectRow(a.email, prefs.actions === true));
 
     const fields = el('div', { className: 'account-fields' });
     const labelField = el('div', { className: 'field' });
@@ -161,7 +165,7 @@ function renderAccounts(s, accounts) {
       forget.addEventListener('click', () => forgetAccount(a.email));
       fields.append(forget);
     }
-    li.append(top, fields);
+    li.append(fields);
     list.append(li);
   });
 }
@@ -200,10 +204,114 @@ async function forgetAccount(email) {
   });
 }
 
+// ------------------------------------------------------- actions (OAuth)
+
+/** Per-account connect error / status messages survive re-renders. */
+const connectMessages = new Map();
+
+/**
+ * @param {string} email
+ * @param {boolean} connected
+ */
+function connectRow(email, connected) {
+  const row = el('div', { className: 'connect' });
+  if (connected) {
+    const off = el('button', { className: 'btn', text: t('disconnectAccount'), attrs: { type: 'button' } });
+    off.addEventListener('click', async () => {
+      await forgetToken(email);
+      connectMessages.delete(email);
+      await setPrefs(email, { actions: false });
+    });
+    row.append(el('span', { className: 'connected', text: t('connectedAccount') }), off);
+  } else {
+    const on = el('button', { className: 'btn btn-primary', text: t('connectAccount'), attrs: { type: 'button' } });
+    on.addEventListener('click', () => connect(email, on));
+    row.append(on);
+  }
+  const msg = connectMessages.get(email);
+  if (msg) row.append(el('p', { className: `connect-msg${msg.bad ? ' bad' : ''}`, text: msg.text, attrs: { role: 'status' } }));
+  return row;
+}
+
+/**
+ * Interactive Google sign-in for one account. Runs in this page (not the
+ * worker) so the flow is tied to the user's click and the page stays alive.
+ * @param {string} email
+ * @param {HTMLButtonElement} button
+ */
+async function connect(email, button) {
+  const s = await loadSettings();
+  if (!s.oauthClientId) return;
+  button.disabled = true;
+  button.textContent = t('connecting');
+  const result = await authorize({
+    clientId: s.oauthClientId,
+    email,
+    interactive: true,
+    verifyEmail: (token) => profileEmail(fetch.bind(globalThis), token),
+  });
+  if (result.ok) {
+    connectMessages.delete(email);
+    await setPrefs(email, { actions: true });
+    return;
+  }
+  const text = result.error === 'wrong-account' ? t('connectErrWrongAccount', [email])
+    : result.error === 'cancelled' ? t('connectErrCancelled')
+      : result.error === 'access_denied' || result.error === 'scope-denied' ? t('connectErrDenied')
+        : t('connectErrGeneric', [result.error]);
+  connectMessages.set(email, { text, bad: true });
+  render();
+}
+
+/** @param {Settings} s */
+function renderClientId(s) {
+  const input = /** @type {HTMLInputElement} */ ($('client-id'));
+  if (document.activeElement !== input) input.value = s.oauthClientId;
+  /** @type {HTMLInputElement} */ ($('redirect-uri')).value = chrome.identity.getRedirectURL();
+}
+
+$('client-id-save').addEventListener('click', async () => {
+  const input = /** @type {HTMLInputElement} */ ($('client-id'));
+  const msg = $('client-id-msg');
+  const value = input.value.trim();
+  if (value && !isValidClientId(value)) {
+    msg.textContent = t('clientIdInvalid');
+    msg.classList.add('bad');
+    return;
+  }
+  msg.classList.remove('bad');
+  if (!value) {
+    // Removing the client ID turns actions off everywhere.
+    const { tokens } = await chrome.storage.session.get('tokens');
+    for (const email of Object.keys(tokens || {})) await forgetToken(email);
+    await save((x) => ({
+      ...x,
+      oauthClientId: '',
+      accounts: Object.fromEntries(Object.entries(x.accounts).map(([e, p]) => [e, { ...p, actions: false }])),
+    }));
+    msg.textContent = t('clientIdCleared');
+    return;
+  }
+  await save((x) => ({ ...x, oauthClientId: value }));
+  msg.textContent = t('clientIdSaved');
+});
+
+$('redirect-copy').addEventListener('click', async (e) => {
+  const btn = /** @type {HTMLButtonElement} */ (e.currentTarget);
+  try {
+    await navigator.clipboard.writeText(/** @type {HTMLInputElement} */ ($('redirect-uri')).value);
+    btn.textContent = t('copied');
+    setTimeout(() => { btn.textContent = t('copy'); }, 1500);
+  } catch {
+    /** @type {HTMLInputElement} */ ($('redirect-uri')).select();
+  }
+});
+
 // ------------------------------------------------------------------ start
 
 async function render() {
   const [s, { accounts }] = await Promise.all([loadSettings(), chrome.storage.local.get('accounts')]);
+  renderClientId(s);
   renderThemes(s);
   renderAccents(s);
   renderChecking(s);

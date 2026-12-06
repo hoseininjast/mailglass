@@ -23,6 +23,27 @@
       <p class="empty muted" id="accounts-empty" data-i18n="accountsEmpty" hidden>No accounts found yet. Sign in to Gmail in this browser, then open the toolbar popup.</p>
     </section>
 
+    <section class="card glass" aria-labelledby="h-actions">
+      <h2 id="h-actions" data-i18n="sectionActions">Mark as read and delete</h2>
+      <p class="muted" data-i18n="actionsIntro">Optional.</p>
+      <div class="field">
+        <label for="client-id" data-i18n="clientIdLabel">OAuth client ID</label>
+        <div class="inline-row">
+          <input type="text" id="client-id" spellcheck="false" autocomplete="off" dir="ltr" placeholder="123…-abc….apps.googleusercontent.com">
+          <button type="button" class="btn btn-primary" id="client-id-save" data-i18n="saveClientId">Save</button>
+        </div>
+        <p class="muted small" id="client-id-msg" role="status" data-i18n="clientIdHelp"></p>
+      </div>
+      <div class="field">
+        <label for="redirect-uri" data-i18n="redirectLabel">Authorized redirect URI</label>
+        <div class="inline-row">
+          <input type="text" id="redirect-uri" readonly dir="ltr">
+          <button type="button" class="btn" id="redirect-copy" data-i18n="copy">Copy</button>
+        </div>
+      </div>
+      <p class="muted small"><span data-i18n="revokeHint">To remove access completely, also revoke it in your Google Account:</span> <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">myaccount.google.com/connections</a></p>
+    </section>
+
     <section class="card glass" aria-labelledby="h-appearance">
       <h2 id="h-appearance" data-i18n="sectionAppearance">Appearance</h2>
       <fieldset>

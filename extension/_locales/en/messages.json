@@ -270,5 +270,86 @@
   },
   "effectsHelp": {
     "message": "Blur and a soft color wash. Turn this off on slow computers for a solid, lighter look."
+  },
+  "actionMarkRead": {
+    "message": "Mark as read"
+  },
+  "actionDelete": {
+    "message": "Delete"
+  },
+  "actionMarkReadAria": {
+    "message": "Mark as read: $1"
+  },
+  "actionDeleteAria": {
+    "message": "Move to Trash: $1"
+  },
+  "actionErrReconnect": {
+    "message": "Sign-in for $1 expired. Reconnect it in Settings."
+  },
+  "actionErrNotFound": {
+    "message": "This message was already changed in Gmail."
+  },
+  "actionErrGeneric": {
+    "message": "That didn't work. Try again, or open it in Gmail."
+  },
+  "sectionActions": {
+    "message": "Mark as read and delete"
+  },
+  "actionsIntro": {
+    "message": "Optional. Lets Pigeonhole mark conversations as read and move them to Trash through the Gmail API. You need your own free OAuth client from Google Cloud; the README explains how. Counting and notifications keep working without it."
+  },
+  "clientIdLabel": {
+    "message": "OAuth client ID"
+  },
+  "clientIdHelp": {
+    "message": "A \"Web application\" client from your Google Cloud project. It stays in this browser."
+  },
+  "clientIdInvalid": {
+    "message": "That doesn't look like a client ID (it ends with .apps.googleusercontent.com)."
+  },
+  "clientIdSaved": {
+    "message": "Saved. Now connect each account below in Accounts."
+  },
+  "clientIdCleared": {
+    "message": "Removed. Actions are off."
+  },
+  "saveClientId": {
+    "message": "Save"
+  },
+  "redirectLabel": {
+    "message": "Authorized redirect URI (add this to your client)"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "revokeHint": {
+    "message": "To remove access completely, also revoke it in your Google Account:"
+  },
+  "connectAccount": {
+    "message": "Connect for actions"
+  },
+  "connectedAccount": {
+    "message": "Actions on"
+  },
+  "disconnectAccount": {
+    "message": "Disconnect"
+  },
+  "connecting": {
+    "message": "Waiting for Google…"
+  },
+  "connectErrWrongAccount": {
+    "message": "You signed in as a different account. Choose $1 on Google's screen."
+  },
+  "connectErrCancelled": {
+    "message": "Sign-in was cancelled."
+  },
+  "connectErrDenied": {
+    "message": "Gmail access wasn't allowed. Tick the Gmail permission on Google's screen."
+  },
+  "connectErrGeneric": {
+    "message": "Couldn't connect ($1)."
   }
 }

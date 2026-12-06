@@ -268,5 +268,86 @@
   },
   "effectsHelp": {
     "message": "محوشدگی و پس‌زمینه‌ی رنگی ملایم. روی کامپیوترهای کند خاموشش کنید تا ظاهر ساده‌تر و سبک‌تری داشته باشید."
+  },
+  "actionMarkRead": {
+    "message": "خوانده شد"
+  },
+  "actionDelete": {
+    "message": "حذف"
+  },
+  "actionMarkReadAria": {
+    "message": "علامت خوانده‌شده: $1"
+  },
+  "actionDeleteAria": {
+    "message": "انتقال به سطل زباله: $1"
+  },
+  "actionErrReconnect": {
+    "message": "ورود برای $1 منقضی شده. در تنظیمات دوباره وصلش کنید."
+  },
+  "actionErrNotFound": {
+    "message": "این پیام قبلاً در Gmail تغییر کرده است."
+  },
+  "actionErrGeneric": {
+    "message": "انجام نشد. دوباره امتحان کنید یا در Gmail بازش کنید."
+  },
+  "sectionActions": {
+    "message": "خوانده‌شده و حذف"
+  },
+  "actionsIntro": {
+    "message": "اختیاری. به Pigeonhole اجازه می‌دهد گفت‌وگوها را خوانده‌شده کند یا به سطل زباله ببرد، از طریق Gmail API. یک OAuth client رایگان از Google Cloud خودتان لازم است و README توضیح می‌دهد چطور. شمارش و اعلان‌ها بدون آن هم کار می‌کنند."
+  },
+  "clientIdLabel": {
+    "message": "OAuth client ID"
+  },
+  "clientIdHelp": {
+    "message": "یک کلاینت از نوع «Web application» در پروژه‌ی Google Cloud خودتان. فقط در همین مرورگر می‌ماند."
+  },
+  "clientIdInvalid": {
+    "message": "این شبیه Client ID نیست (باید با ‎.apps.googleusercontent.com‎ تمام شود)."
+  },
+  "clientIdSaved": {
+    "message": "ذخیره شد. حالا هر حساب را در بخش حساب‌ها وصل کنید."
+  },
+  "clientIdCleared": {
+    "message": "حذف شد. عملیات خاموش است."
+  },
+  "saveClientId": {
+    "message": "ذخیره"
+  },
+  "redirectLabel": {
+    "message": "آدرس بازگشت مجاز (این را در کلاینت وارد کنید)"
+  },
+  "copy": {
+    "message": "کپی"
+  },
+  "copied": {
+    "message": "کپی شد"
+  },
+  "revokeHint": {
+    "message": "برای حذف کامل دسترسی، در حساب Google هم لغوش کنید:"
+  },
+  "connectAccount": {
+    "message": "وصل کردن برای عملیات"
+  },
+  "connectedAccount": {
+    "message": "عملیات فعال"
+  },
+  "disconnectAccount": {
+    "message": "قطع اتصال"
+  },
+  "connecting": {
+    "message": "در انتظار Google…"
+  },
+  "connectErrWrongAccount": {
+    "message": "با حساب دیگری وارد شدید. در صفحه‌ی Google حساب $1 را انتخاب کنید."
+  },
+  "connectErrCancelled": {
+    "message": "ورود لغو شد."
+  },
+  "connectErrDenied": {
+    "message": "دسترسی Gmail داده نشد. در صفحه‌ی Google تیک دسترسی Gmail را بزنید."
+  },
+  "connectErrGeneric": {
+    "message": "اتصال انجام نشد ($1)."
   }
 }

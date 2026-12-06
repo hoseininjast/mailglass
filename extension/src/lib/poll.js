@@ -109,3 +109,32 @@ export function overallStatus(accounts, isEnabled) {
   if (enabled.length === 0 || enabled.every((a) => a.status === 'signed-out')) return 'signed-out';
   return 'ok';
 }
+
+/** How long an entry acted on stays hidden while the feed catches up. */
+export const HIDE_MS = 3 * 60 * 1000;
+
+/**
+ * Hide entries the user just marked as read / deleted, so a feed that has
+ * not caught up yet does not bring them back for a moment.
+ * @param {AccountState[]} accounts
+ * @param {Record<string, Record<string, number>>} hidden email -> entryId -> hide-until (ms)
+ * @param {number} now
+ * @returns {{ accounts: AccountState[], hidden: Record<string, Record<string, number>> }}
+ */
+export function applyHidden(accounts, hidden, now) {
+  /** @type {Record<string, Record<string, number>>} */
+  const live = {};
+  for (const [email, ids] of Object.entries(hidden || {})) {
+    for (const [id, until] of Object.entries(ids || {})) {
+      if (typeof until === 'number' && until > now) (live[email] ??= {})[id] = until;
+    }
+  }
+  const out = accounts.map((a) => {
+    const ids = live[a.email];
+    if (!ids || a.status === 'signed-out') return a;
+    const entries = a.entries.filter((e) => !Object.hasOwn(ids, e.id));
+    const removed = a.entries.length - entries.length;
+    return removed ? { ...a, entries, unread: Math.max(0, a.unread - removed) } : a;
+  });
+  return { accounts: out, hidden: live };
+}

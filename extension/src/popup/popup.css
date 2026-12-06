@@ -416,3 +416,66 @@ li + li .msg::before {
 .link-btn:hover {
   background: var(--selected);
 }
+
+/* ---- per-message actions (when the account is connected) ---- */
+.list li {
+  position: relative;
+}
+
+.msg-actions {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 12px;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--pill);
+  background: var(--bar);
+  box-shadow: 0 6px 16px -8px var(--shadow);
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s var(--ease);
+}
+
+[data-effects="off"] .msg-actions {
+  background: var(--bar-solid);
+}
+
+.list li:hover .msg-actions,
+.list li:focus-within .msg-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.act-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.12s var(--ease);
+}
+
+.act-btn:hover {
+  background: var(--hover);
+}
+
+.act-btn.danger:hover {
+  color: var(--danger);
+}
+
+.act-btn:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.list li.pending .msg {
+  opacity: 0.55;
+}

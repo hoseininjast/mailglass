@@ -13,12 +13,16 @@
  *   accounts  – AccountState[] (lib/poll.js)
  *   seen      – Record<email, string[]> entry ids already announced
  *   meta      – { lastPoll: number, lastError: string }
- * chrome.storage.session:
- *   notifs    – Record<notificationId, { url, index }> for click handling
+ * chrome.storage.session (memory only, cleared when the browser closes):
+ *   notifs    – Record<notificationId, { url, index, email, entryId }> for clicks
+ *   tokens    – Record<email, { accessToken, expiresAt }> Gmail API tokens
+ *   hidden    – Record<email, Record<entryId, until>> entries just acted on
  */
 import { discoverAccounts, createNetworkFetcher, messageUrl, inboxUrl } from './lib/accounts.js';
 import { planNotifications, badgeText } from './lib/detect.js';
-import { mergeDiscovery, collectFresh, totalUnread, overallStatus } from './lib/poll.js';
+import { mergeDiscovery, collectFresh, totalUnread, overallStatus, applyHidden, HIDE_MS } from './lib/poll.js';
+import { getToken, forgetToken } from './lib/gauth.js';
+import { apiMessageId, applyAction, profileEmail, GmailApiError } from './lib/gmailapi.js';
 import { loadSettings, normalizeSettings, withAccountDefaults, isDndActive, isEnabled, accountDisplayName } from './lib/settings.js';
 import { resolveTheme } from './lib/themes.js';
 import { openInGmail } from './lib/tabs.js';
@@ -59,7 +63,11 @@ async function runPoll() {
   const prevSeen = stored.seen && typeof stored.seen === 'object' ? stored.seen : {};
 
   const discovery = await discoverAccounts(fetcher);
-  const accounts = mergeDiscovery(prev, discovery, now);
+  // Read the hidden list after the (slow) network part so an action taken
+  // meanwhile is respected.
+  const { hidden: storedHidden } = await chrome.storage.session.get('hidden');
+  const { accounts, hidden } = applyHidden(mergeDiscovery(prev, discovery, now), storedHidden || {}, Date.now());
+  await chrome.storage.session.set({ hidden });
   const { fresh, seen } = collectFresh(accounts, prevSeen);
 
   let settings = await loadSettings();
@@ -153,7 +161,10 @@ async function notify(plans, accounts, settings) {
         contextMessage: accountName(accounts, settings, email),
         priority: 0,
       };
-      map[id] = { url: messageUrl(index, entry.link), index };
+      if (canAct(settings, email)) {
+        options.buttons = [{ title: t('actionMarkRead') }, { title: t('actionDelete') }];
+      }
+      map[id] = { url: messageUrl(index, entry.link), index, email, entryId: entry.id };
     } else {
       const first = plan.items[0];
       const sameAccount = plan.items.every((i) => i.email === first.email);
@@ -189,6 +200,18 @@ chrome.notifications.onClicked.addListener(async (id) => {
   delete notifs[id];
   await chrome.storage.session.set({ notifs });
   await openInGmail(target.url, target.index);
+});
+
+chrome.notifications.onButtonClicked.addListener(async (id, buttonIndex) => {
+  const { notifs } = await chrome.storage.session.get('notifs');
+  const target = notifs?.[id];
+  chrome.notifications.clear(id);
+  if (!target?.email || !target.entryId) return;
+  const result = await performAction(target.email, target.entryId, buttonIndex === 0 ? 'read' : 'trash');
+  if (!result.ok) {
+    // Open the message instead so the user can act on it in Gmail.
+    await openInGmail(target.url, target.index);
+  }
 });
 
 chrome.notifications.onClosed.addListener(async (id) => {
@@ -233,11 +256,80 @@ chrome.storage.onChanged.addListener((changes, area) => {
   refreshBadgeFromStorage();
 });
 
+// ----------------------------------------------------------------- actions
+
+/** @param {Settings} settings @param {string} email */
+function canAct(settings, email) {
+  return !!settings.oauthClientId && settings.accounts[email]?.actions === true;
+}
+
+const verifyEmail = (/** @type {string} */ token) => profileEmail(fetch.bind(globalThis), token);
+
+/**
+ * Mark a conversation as read or move it to Trash through the Gmail API,
+ * then update local state right away.
+ * @param {string} email
+ * @param {string} entryId Feed entry id (looked up in our own stored state;
+ *   the caller never supplies a URL or API id directly)
+ * @param {'read' | 'trash'} action
+ * @returns {Promise<{ ok: true } | { ok: false, error: string }>}
+ */
+async function performAction(email, entryId, action) {
+  const settings = await loadSettings();
+  if (!canAct(settings, email)) return { ok: false, error: 'not-connected' };
+  const { accounts } = await chrome.storage.local.get('accounts');
+  const account = (Array.isArray(accounts) ? accounts : []).find((a) => a.email === email);
+  const entry = account?.entries.find((/** @type {{ id: string }} */ e) => e.id === entryId);
+  if (!account || !entry) return { ok: false, error: 'not-found' };
+  const messageId = apiMessageId(entry);
+  if (!messageId) return { ok: false, error: 'not-found' };
+
+  const auth = { clientId: settings.oauthClientId, email, verifyEmail };
+  let tok = await getToken(auth);
+  if (!tok.ok) return { ok: false, error: 'reconnect' };
+  try {
+    await applyAction(fetch.bind(globalThis), tok.token.accessToken, messageId, action);
+  } catch (err) {
+    if (!(err instanceof GmailApiError)) return { ok: false, error: 'error' };
+    if (err.code !== 'unauthorized') return { ok: false, error: err.code };
+    // Token revoked or expired early: renew silently once and retry.
+    await forgetToken(email);
+    tok = await getToken(auth);
+    if (!tok.ok) return { ok: false, error: 'reconnect' };
+    try {
+      await applyAction(fetch.bind(globalThis), tok.token.accessToken, messageId, action);
+    } catch (retryErr) {
+      return { ok: false, error: retryErr instanceof GmailApiError ? retryErr.code : 'error' };
+    }
+  }
+
+  // Do not race a poll that is writing the same keys.
+  if (inflight) await inflight.catch(() => {});
+  const { hidden: h } = await chrome.storage.session.get('hidden');
+  const hidden = h && typeof h === 'object' ? h : {};
+  (hidden[email] ??= {})[entryId] = Date.now() + HIDE_MS;
+  await chrome.storage.session.set({ hidden });
+  const { accounts: latest, meta } = await chrome.storage.local.get(['accounts', 'meta']);
+  const next = applyHidden(Array.isArray(latest) ? latest : [], hidden, Date.now()).accounts;
+  await chrome.storage.local.set({ accounts: next });
+  await updateBadge(next, settings, meta?.lastError || '');
+  return { ok: true };
+}
+
 // ---------------------------------------------------------------- messages
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // Only our own extension pages may talk to the worker.
   if (sender.id !== chrome.runtime.id || !msg || typeof msg !== 'object') return false;
+  if (msg.type === 'action') {
+    const { email, entryId, action } = msg;
+    if (typeof email !== 'string' || typeof entryId !== 'string' || (action !== 'read' && action !== 'trash')) {
+      sendResponse({ ok: false, error: 'bad-request' });
+      return false;
+    }
+    performAction(email, entryId, action).then(sendResponse, () => sendResponse({ ok: false, error: 'error' }));
+    return true;
+  }
   if (msg.type === 'refresh') {
     poll().then(
       () => sendResponse({ ok: true }),

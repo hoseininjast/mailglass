@@ -261,7 +261,75 @@ function messageRow(entry, account, now, showAccount) {
     window.close();
   });
   li.append(btn);
+  if (canAct(account.email)) li.append(actionButtons(entry, account, subject));
   return li;
+}
+
+/** @param {string} email */
+function canAct(email) {
+  return !!view.settings?.oauthClientId && view.settings.accounts[email]?.actions === true;
+}
+
+/**
+ * "Mark as read" and "Delete" for one message. The worker looks the entry up
+ * in its own stored state by id; the popup never sends URLs or API ids.
+ * @param {AtomEntry} entry
+ * @param {AccountState} account
+ * @param {string} subject
+ */
+function actionButtons(entry, account, subject) {
+  const box = el('div', { className: 'msg-actions' });
+  /** @type {[('read' | 'trash'), string, string][]} */
+  const defs = [['read', '#i-check', 'actionMarkReadAria'], ['trash', '#i-trash', 'actionDeleteAria']];
+  for (const [action, icon, labelKey] of defs) {
+    const b = el('button', {
+      className: `act-btn${action === 'trash' ? ' danger' : ''}`,
+      attrs: { type: 'button', 'aria-label': t(labelKey, [subject]), title: t(action === 'read' ? 'actionMarkRead' : 'actionDelete') },
+    });
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', icon);
+    svg.append(use);
+    b.append(svg);
+    b.addEventListener('click', () => runAction(account.email, entry.id, action, box));
+    box.append(b);
+  }
+  return box;
+}
+
+/**
+ * @param {string} email
+ * @param {string} entryId
+ * @param {'read' | 'trash'} action
+ * @param {HTMLElement} box
+ */
+async function runAction(email, entryId, action, box) {
+  const buttons = /** @type {HTMLButtonElement[]} */ ([...box.querySelectorAll('button')]);
+  buttons.forEach((b) => { b.disabled = true; });
+  box.closest('li')?.classList.add('pending');
+  /** @type {{ ok: boolean, error?: string } | undefined} */
+  let res;
+  try {
+    res = await chrome.runtime.sendMessage({ type: 'action', email, entryId, action });
+  } catch {
+    res = { ok: false, error: 'error' };
+  }
+  if (res?.ok) {
+    // Storage changes re-render the list without this row; move focus to
+    // the list so keyboard users are not left on a removed element.
+    $('panel').focus();
+    return;
+  }
+  box.closest('li')?.classList.remove('pending');
+  buttons.forEach((b) => { b.disabled = false; });
+  const banner = $('banner');
+  banner.className = 'banner glass';
+  banner.textContent = res?.error === 'reconnect' || res?.error === 'not-connected' ? t('actionErrReconnect', [name(email)])
+    : res?.error === 'not-found' ? t('actionErrNotFound')
+      : t('actionErrGeneric');
+  banner.hidden = false;
 }
 
 /**

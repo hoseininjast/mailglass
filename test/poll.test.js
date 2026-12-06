@@ -62,3 +62,15 @@ test('totals and overall status respect disabled accounts', () => {
   assert.equal(overallStatus(accounts, onlyA), 'ok');
   assert.equal(overallStatus([], all), 'signed-out');
 });
+
+import { applyHidden } from '../extension/src/lib/poll.js';
+
+test('recently acted-on entries stay hidden until the feed catches up', () => {
+  const accounts = [acct('a@example.com', 0, { unread: 3, entries: [entry('m1'), entry('m2')] })];
+  const r = applyHidden(accounts, { 'a@example.com': { m1: 500, gone: 50 } }, 100);
+  assert.deepEqual(r.accounts[0].entries.map((e) => e.id), ['m2']);
+  assert.equal(r.accounts[0].unread, 2);
+  assert.deepEqual(r.hidden, { 'a@example.com': { m1: 500 } }, 'expired ids are dropped');
+  const later = applyHidden(accounts, r.hidden, 600);
+  assert.equal(later.accounts[0].entries.length, 2, 'shown again after expiry');
+});
