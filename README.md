@@ -24,6 +24,7 @@ stays free.
   away. Without the API you see Gmail's preview text; with the optional
   Gmail API connection you read the full message and can send a quick reply
 - Search Gmail and compose a new message from the popup footer
+- "Mark all as read" per account, and settings export/import
 - Popup with an account switcher (All + each account, with its own color),
   unread list (sender, subject, snippet, time), per-account counts, refresh
 - Desktop notifications for new mail; more than three new messages in one

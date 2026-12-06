@@ -1,7 +1,7 @@
 // @ts-check
 import { localize, initTheme, t, el, locale } from '../shared/page.js';
 import { THEME_IDS, ACCENTS, ACCENT_IDS, ACCOUNT_COLORS, resolveTheme, rgba } from '../lib/themes.js';
-import { loadSettings, updateSettings, MIN_POLL, MAX_POLL, MAX_LABEL } from '../lib/settings.js';
+import { loadSettings, updateSettings, normalizeSettings, MIN_POLL, MAX_POLL, MAX_LABEL } from '../lib/settings.js';
 import { formatCount } from '../lib/format.js';
 import { authorize, forgetToken, isValidClientId } from '../lib/gauth.js';
 import { profileEmail } from '../lib/gmailapi.js';
@@ -304,6 +304,71 @@ $('client-id-save').addEventListener('click', async () => {
   }
   await save((x) => ({ ...x, oauthClientId: value }));
   msg.textContent = t('clientIdSaved');
+  await silentReconnect(msg);
+});
+
+/**
+ * After a reinstall (or a new client ID), try every signed-in account
+ * silently: accounts the user already approved earlier reconnect with no
+ * window and no clicks; the rest keep their Connect button.
+ * @param {HTMLElement} msg
+ */
+async function silentReconnect(msg) {
+  const s = await loadSettings();
+  if (!s.oauthClientId) return;
+  const { accounts } = await chrome.storage.local.get('accounts');
+  const candidates = (Array.isArray(accounts) ? accounts : []).filter((a) => a.status === 'ok' && s.accounts[a.email]?.actions !== true);
+  if (!candidates.length) return;
+  msg.textContent = t('reconnecting');
+  let n = 0;
+  for (const a of candidates) {
+    const r = await authorize({
+      clientId: s.oauthClientId,
+      email: a.email,
+      interactive: false,
+      verifyEmail: (token) => profileEmail(fetch.bind(globalThis), token),
+    });
+    if (r.ok) {
+      n++;
+      await setPrefs(a.email, { actions: true });
+    }
+  }
+  msg.textContent = n ? t('reconnected', [formatCount(n, locale)]) : t('clientIdSaved');
+}
+
+// ------------------------------------------------------------------ backup
+
+$('export').addEventListener('click', async () => {
+  const s = await loadSettings();
+  const blob = new Blob([JSON.stringify({ app: 'pigeonhole', version: 1, settings: s }, null, 2)], { type: 'application/json' });
+  const a = el('a', { attrs: { href: URL.createObjectURL(blob), download: 'pigeonhole-settings.json' } });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('backup-msg').textContent = t('exported');
+});
+
+$('import-file').addEventListener('change', async (e) => {
+  const input = /** @type {HTMLInputElement} */ (e.target);
+  const file = input.files?.[0];
+  input.value = '';
+  const msg = $('backup-msg');
+  if (!file) return;
+  if (file.size > 200_000) {
+    msg.textContent = t('importFailed');
+    return;
+  }
+  try {
+    const data = JSON.parse(await file.text());
+    if (data?.app !== 'pigeonhole' || typeof data.settings !== 'object') throw new Error('not ours');
+    // normalizeSettings drops anything unknown or invalid.
+    const next = normalizeSettings(data.settings);
+    await chrome.storage.local.set({ settings: next });
+    msg.textContent = t('imported');
+  } catch {
+    msg.textContent = t('importFailed');
+  }
 });
 
 $('redirect-copy').addEventListener('click', async (e) => {

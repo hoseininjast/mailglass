@@ -503,3 +503,16 @@ a {
   color: var(--accent);
   font-weight: 600;
 }
+
+.backup-row {
+  margin-top: 14px;
+}
+
+.backup-row label.btn {
+  cursor: pointer;
+}
+
+.backup-row input[type="file"]:focus-visible + label {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

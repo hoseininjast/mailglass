@@ -21,6 +21,14 @@ All notable changes to this project are documented here. The format follows
   redirect URI is stable. Existing unpacked installs get a new ID: remove the
   old copy and load the folder again (settings start fresh).
 
+- Popup has a fixed height (600 px), so it no longer jumps in size.
+- "Mark all as read" per account (all unread inbox mail with the Gmail
+  API; only the messages in the feed with the quick method), with a
+  confirm click.
+- "Rose" accent replaced by "Red" (existing settings migrate).
+- Saving the client ID silently reconnects accounts you approved before;
+  settings export/import for reinstalling. Action errors link to Settings.
+
 ### Fixed
 
 - Keyboard focus is kept when a background check refreshes the popup.

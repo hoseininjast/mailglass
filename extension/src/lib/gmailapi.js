@@ -288,3 +288,38 @@ export async function sendReply(fetchImpl, token, original, text) {
   });
   await call(fetchImpl, token, '/messages/send', { method: 'POST', body: { raw, threadId: original.threadId } });
 }
+
+// ---------------------------------------------------------- mark all read
+
+/** Safety cap on how many messages one "mark all as read" touches. */
+export const MARK_ALL_LIMIT = 10_000;
+
+/**
+ * Mark every unread message in the inbox as read: list ids page by page,
+ * then batchModify in chunks of 1000 (the API maximum).
+ * @param {typeof fetch} fetchImpl
+ * @param {string} token
+ * @returns {Promise<number>} how many messages were changed
+ */
+export async function markAllInboxRead(fetchImpl, token) {
+  /** @type {string[]} */
+  const ids = [];
+  let pageToken = '';
+  do {
+    const q = new URLSearchParams({ q: 'is:unread in:inbox', maxResults: '500' });
+    if (pageToken) q.set('pageToken', pageToken);
+    const page = await call(fetchImpl, token, `/messages?${q}`);
+    for (const m of Array.isArray(page?.messages) ? page.messages : []) {
+      if (typeof m?.id === 'string' && HEX_ID_RE.test(m.id)) ids.push(m.id);
+    }
+    pageToken = typeof page?.nextPageToken === 'string' && /^[\w-]{1,200}$/.test(page.nextPageToken) ? page.nextPageToken : '';
+  } while (pageToken && ids.length < MARK_ALL_LIMIT);
+  const capped = ids.slice(0, MARK_ALL_LIMIT);
+  for (let i = 0; i < capped.length; i += 1000) {
+    await call(fetchImpl, token, '/messages/batchModify', {
+      method: 'POST',
+      body: { ids: capped.slice(i, i + 1000), removeLabelIds: ['UNREAD'] },
+    });
+  }
+  return capped.length;
+}

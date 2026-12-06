@@ -67,7 +67,8 @@ export function normalizeSettings(raw) {
     pollMinutes: Number.isInteger(poll) && poll >= MIN_POLL && poll <= MAX_POLL ? poll : DEFAULT_SETTINGS.pollMinutes,
     notifications: typeof r.notifications === 'boolean' ? r.notifications : DEFAULT_SETTINGS.notifications,
     theme: typeof r.theme === 'string' && THEME_IDS.includes(r.theme) ? r.theme : DEFAULT_SETTINGS.theme,
-    accent: typeof r.accent === 'string' && ACCENT_IDS.includes(r.accent) ? r.accent : DEFAULT_SETTINGS.accent,
+    // "rose" was replaced by "red" in 1.1.
+    accent: r.accent === 'rose' ? 'red' : typeof r.accent === 'string' && ACCENT_IDS.includes(r.accent) ? r.accent : DEFAULT_SETTINGS.accent,
     dndUntil: Number.isFinite(r.dndUntil) && Number(r.dndUntil) > 0 ? Number(r.dndUntil) : 0,
     effects: typeof r.effects === 'boolean' ? r.effects : DEFAULT_SETTINGS.effects,
     openInPopup: typeof r.openInPopup === 'boolean' ? r.openInPopup : DEFAULT_SETTINGS.openInPopup,

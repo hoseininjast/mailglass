@@ -22,7 +22,7 @@ import { discoverAccounts, createNetworkFetcher, messageUrl, inboxUrl } from './
 import { planNotifications, badgeText } from './lib/detect.js';
 import { mergeDiscovery, collectFresh, totalUnread, overallStatus, applyHidden, HIDE_MS } from './lib/poll.js';
 import { getToken, forgetToken } from './lib/gauth.js';
-import { apiMessageId, applyAction, profileEmail, getMessage, sendReply, GmailApiError } from './lib/gmailapi.js';
+import { apiMessageId, applyAction, profileEmail, getMessage, sendReply, markAllInboxRead, GmailApiError } from './lib/gmailapi.js';
 import { ACTIONS, isAction } from './lib/actions.js';
 import { webSession, sendWebAction } from './lib/gmailweb.js';
 import { loadSettings, normalizeSettings, withAccountDefaults, isDndActive, isEnabled, accountDisplayName } from './lib/settings.js';
@@ -503,6 +503,46 @@ async function findEntry(email, entryId) {
 
 const MAX_REPLY_CHARS = 20_000;
 
+/**
+ * Mark every unread inbox message of one account as read.
+ * Gmail API (connected): all of them. Quick method: only the ones in the
+ * feed (Gmail's feed lists at most 20), verified by re-reading the feed.
+ * @param {string} email
+ * @returns {Promise<{ ok: true, count: number } | { ok: false, error: string }>}
+ */
+async function markAllRead(email) {
+  const settings = await loadSettings();
+  const { accounts } = await chrome.storage.local.get('accounts');
+  const account = (Array.isArray(accounts) ? accounts : []).find((a) => a.email === email && a.status === 'ok');
+  if (!account) return { ok: false, error: 'not-found' };
+  const before = account.unread;
+
+  if (apiConnected(settings, email) && settings.actionMode !== 'web') {
+    const r = await withApi(settings, email, (token) => markAllInboxRead(fetch.bind(globalThis), token));
+    if (r.ok) {
+      for (const e of account.entries) await hideLocally(settings, email, e, account.index);
+      poll();
+      return { ok: true, count: r.value };
+    }
+    if (settings.actionMode === 'api') return r;
+  }
+  if (settings.actionMode === 'api') return { ok: false, error: 'needs-connect' };
+
+  const f = fetch.bind(globalThis);
+  const session = await webSession(account.index, f, { force: true });
+  if (!session) return { ok: false, error: apiConnected(settings, email) ? 'error' : 'needs-connect' };
+  for (const e of account.entries) {
+    const id = apiMessageId(e);
+    if (id) await sendWebAction(f, account.index, session, id, 'read');
+  }
+  await sleep(1500);
+  const check = await fetcher(account.index);
+  const ok = check.kind === 'ok' && check.feed.email === email && check.feed.fullcount < before;
+  await chrome.storage.local.set({ webMode: { ok, at: Date.now() } });
+  poll();
+  return ok ? { ok: true, count: before - (check.kind === 'ok' ? check.feed.fullcount : 0) } : { ok: false, error: 'needs-connect' };
+}
+
 // ---------------------------------------------------------------- messages
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -515,6 +555,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return false;
     }
     performAction(email, entryId, action).then(sendResponse, () => sendResponse({ ok: false, error: 'error' }));
+    return true;
+  }
+  if (msg.type === 'markAllRead') {
+    if (typeof msg.email !== 'string') {
+      sendResponse({ ok: false, error: 'bad-request' });
+      return false;
+    }
+    markAllRead(msg.email).then(sendResponse, () => sendResponse({ ok: false, error: 'error' }));
     return true;
   }
   if (msg.type === 'getMessage' || msg.type === 'reply') {

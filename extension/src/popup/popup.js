@@ -204,6 +204,7 @@ function renderPanel(accounts) {
     head.append(el('span', { text: t('allAccounts') }));
   }
   head.append(el('span', { className: 'count', text: t('unreadCount', [formatCount(unread, locale)]) }));
+  if (single && unread > 0 && canAct(single.email)) head.append(markAllButton(single, unread));
   card.append(head);
   panel.append(card);
 
@@ -223,6 +224,43 @@ function renderPanel(accounts) {
   if (unread > items.length) {
     card.append(el('p', { className: 'more', text: t('moreInGmail', [formatCount(unread - items.length, locale)]) }));
   }
+}
+
+/**
+ * "Mark all as read" for one account, with a second click to confirm.
+ * @param {AccountState} account
+ * @param {number} unread
+ */
+function markAllButton(account, unread) {
+  const b = el('button', { className: 'link-btn mark-all', text: t('markAllRead'), attrs: { type: 'button', id: `mark-all-${account.email}` } });
+  let armed = false;
+  /** @type {number} */
+  let timer = 0;
+  b.addEventListener('click', async () => {
+    if (!armed) {
+      armed = true;
+      b.textContent = t('markAllConfirm', [formatCount(unread, locale)]);
+      b.classList.add('armed');
+      timer = setTimeout(() => {
+        armed = false;
+        b.textContent = t('markAllRead');
+        b.classList.remove('armed');
+      }, 4000);
+      return;
+    }
+    clearTimeout(timer);
+    b.disabled = true;
+    b.textContent = t('markingAll');
+    const res = await chrome.runtime.sendMessage({ type: 'markAllRead', email: account.email }).catch(() => ({ ok: false }));
+    if (!res?.ok) {
+      b.disabled = false;
+      armed = false;
+      b.textContent = t('markAllRead');
+      b.classList.remove('armed');
+      showError(res?.error, account.email);
+    }
+  });
+  return b;
 }
 
 const graphemes = new Intl.Segmenter(locale, { granularity: 'grapheme' });
@@ -590,6 +628,14 @@ function showError(error, email) {
       : error === 'web-failed' ? t('actionErrWebFailed')
         : error === 'not-found' ? t('actionErrNotFound')
           : t('actionErrGeneric');
+  if (error === 'needs-connect' || error === 'reconnect' || error === 'web-failed') {
+    const go = el('button', { className: 'link-btn banner-action', text: t('openActionSettings'), attrs: { type: 'button' } });
+    go.addEventListener('click', () => {
+      chrome.runtime.openOptionsPage();
+      window.close();
+    });
+    banner.append(' ', go);
+  }
   banner.hidden = false;
 }
 

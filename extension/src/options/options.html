@@ -94,6 +94,17 @@
       <p class="muted small" data-i18n="notificationsHelp">More than three new messages at once are grouped into one notification. Do Not Disturb is in the toolbar popup.</p>
     </section>
 
+    <section class="card glass" aria-labelledby="h-backup">
+      <h2 id="h-backup" data-i18n="sectionBackup">Backup</h2>
+      <p class="muted" data-i18n="backupHelp">Save your settings to a file and load them after reinstalling.</p>
+      <div class="inline-row backup-row">
+        <button type="button" class="btn" id="export" data-i18n="exportSettings">Export settings</button>
+        <input type="file" id="import-file" accept="application/json,.json" class="visually-hidden">
+        <label class="btn" for="import-file" data-i18n="importSettings">Import settings</label>
+      </div>
+      <p class="muted small" id="backup-msg" role="status"></p>
+    </section>
+
     <section class="card glass" aria-labelledby="h-privacy">
       <h2 id="h-privacy" data-i18n="sectionPrivacy">Privacy</h2>
       <p data-i18n="privacyText">Pigeonhole reads your inbox feed directly from mail.google.com using the session already in this browser. Nothing is sent anywhere else, and there is no analytics or tracking.</p>

@@ -230,9 +230,6 @@
   "accentOrange": {
     "message": "نارنجی"
   },
-  "accentRose": {
-    "message": "گلی"
-  },
   "accentViolet": {
     "message": "بنفش"
   },
@@ -451,5 +448,47 @@
   },
   "previewOnly": {
     "message": "این پیش‌نمایشی است که Gmail می‌دهد. برای خواندن کامل پیام همین‌جا، این حساب را در تنظیمات، بخش عملیات، به Gmail API وصل کنید، یا آن را در Gmail باز کنید."
+  },
+  "accentRed": {
+    "message": "قرمز"
+  },
+  "markAllRead": {
+    "message": "همه خوانده‌شده"
+  },
+  "markAllConfirm": {
+    "message": "$1 پیام خوانده‌شده شود؟"
+  },
+  "markingAll": {
+    "message": "در حال انجام…"
+  },
+  "openActionSettings": {
+    "message": "باز کردن تنظیمات"
+  },
+  "sectionBackup": {
+    "message": "پشتیبان"
+  },
+  "backupHelp": {
+    "message": "حذف افزونه داده‌هایش را پاک می‌کند (عمداً). تنظیمات (پوسته، حساب‌ها، Client ID) را در یک فایل ذخیره کنید و بعد از نصب دوباره وارد کنید. نکته: برای به‌روزرسانی، به‌جای حذف در chrome://extensions دکمه‌ی Reload را بزنید تا همه‌چیز بماند."
+  },
+  "exportSettings": {
+    "message": "خروجی گرفتن از تنظیمات"
+  },
+  "importSettings": {
+    "message": "وارد کردن تنظیمات"
+  },
+  "exported": {
+    "message": "با نام pigeonhole-settings.json در پوشه‌ی دانلودها ذخیره شد."
+  },
+  "imported": {
+    "message": "تنظیمات وارد شد. حساب‌های وصل‌شده در اولین استفاده خودکار دوباره وصل می‌شوند."
+  },
+  "importFailed": {
+    "message": "این فایل، فایل تنظیمات Pigeonhole نیست."
+  },
+  "reconnecting": {
+    "message": "در حال بررسی حساب‌هایی که قبلاً تأیید کرده‌اید…"
+  },
+  "reconnected": {
+    "message": "ذخیره شد. $1 حساب خودکار دوباره وصل شد."
   }
 }

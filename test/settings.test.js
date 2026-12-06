@@ -24,3 +24,8 @@ test('a user label wins over the short name', () => {
   assert.equal(accountDisplayName('ali@example.net', s, ['ali@example.net']), 'Personal');
   assert.equal(accountDisplayName('sara@example.net', s, ['ali@example.net', 'sara@example.net']), 'sara');
 });
+
+test('the old "rose" accent migrates to "red"', () => {
+  assert.equal(normalizeSettings({ accent: 'rose' }).accent, 'red');
+  assert.equal(normalizeSettings({ accent: 'red' }).accent, 'red');
+});

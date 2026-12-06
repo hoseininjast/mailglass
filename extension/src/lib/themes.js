@@ -71,7 +71,7 @@ export const ACCENTS = {
   teal: { light: '#006157', dark: '#5fd4c4' },
   green: { light: '#21632a', dark: '#81c995' },
   orange: { light: '#8f3c00', dark: '#fbad70' },
-  rose: { light: '#a8144f', dark: '#f48fb1' },
+  red: { light: '#b0221b', dark: '#ff8a80' },
   violet: { light: '#5f36b8', dark: '#c3a6ff' },
 };
 export const ACCENT_IDS = Object.keys(ACCENTS);

@@ -1,12 +1,24 @@
 /* Popup: sticky glass header/footer, content scrolls underneath them. */
 /* Chrome caps extension popups at 800×600. */
+/* Fixed size (Chrome's maximum height) so the popup never jumps between
+   an empty inbox and a full one; the footer always sits at the bottom. */
+html,
+body {
+  height: 600px;
+}
+
 body {
   width: 460px;
-  min-height: 220px;
-  max-height: 600px;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+
+.content {
+  flex: 1 0 auto;
+  align-content: start;
 }
 
 /* ---- header ---- */
@@ -115,6 +127,13 @@ body {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-2) 8px;
+}
+
+.banner-action {
+  min-height: 26px;
+  padding: 0 8px;
+  margin-inline-start: 4px;
+  font-size: var(--text-sm);
 }
 
 .banner {
@@ -342,6 +361,12 @@ li + li .msg::before {
 }
 
 /* ---- empty / signed-out states ---- */
+/* Empty and signed-out states sit in the middle of the fixed-height popup. */
+.content:has(> main > .state-box:only-child),
+.content:has(> main > .state:only-child) {
+  align-content: center;
+}
+
 .state {
   margin: 0;
   padding: 28px 16px;
@@ -633,4 +658,15 @@ li + li .msg::before {
   margin: 0;
   color: var(--muted);
   font-size: var(--text-sm);
+}
+
+.group-head .mark-all {
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: var(--text-xs);
+  text-transform: none;
+}
+
+.group-head .mark-all.armed {
+  background: var(--selected);
 }

@@ -117,3 +117,26 @@ test('profile email lookup', async () => {
   const { f } = fakeFetch({ 'GET /profile': { status: 200, body: { emailAddress: 'A@example.com' } } });
   assert.equal(await profileEmail(/** @type {any} */ (f), TOKEN), 'A@example.com');
 });
+
+import { markAllInboxRead } from '../extension/src/lib/gmailapi.js';
+
+test('mark all read pages through unread inbox ids and batches by 1000', async () => {
+  const page1 = Array.from({ length: 500 }, (_, i) => ({ id: (0x100000 + i).toString(16) }));
+  const page2 = Array.from({ length: 700 }, (_, i) => ({ id: (0x200000 + i).toString(16) }));
+  const calls = [];
+  const f = async (url, init) => {
+    calls.push({ url, method: init.method, body: init.body && JSON.parse(init.body) });
+    const u = new URL(url);
+    let body = {};
+    if (u.pathname.endsWith('/messages')) {
+      assert.equal(u.searchParams.get('q'), 'is:unread in:inbox');
+      body = u.searchParams.get('pageToken') ? { messages: [...page2, { id: '../bad' }] } : { messages: page1, nextPageToken: 'p2' };
+    }
+    return { status: 200, ok: true, json: async () => body };
+  };
+  const n = await markAllInboxRead(/** @type {any} */ (f), 'test-token-' + 'x'.repeat(40));
+  assert.equal(n, 1200, 'invalid ids are skipped');
+  const batches = calls.filter((c) => c.url.endsWith('/messages/batchModify'));
+  assert.deepEqual(batches.map((b) => b.body.ids.length), [1000, 200]);
+  assert.deepEqual(batches[0].body.removeLabelIds, ['UNREAD']);
+});

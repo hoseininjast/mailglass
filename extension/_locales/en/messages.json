@@ -232,9 +232,6 @@
   "accentOrange": {
     "message": "Orange"
   },
-  "accentRose": {
-    "message": "Rose"
-  },
   "accentViolet": {
     "message": "Violet"
   },
@@ -453,5 +450,47 @@
   },
   "previewOnly": {
     "message": "This is the preview Gmail provides. Connect this account to the Gmail API in Settings → Actions to read the full message here, or open it in Gmail."
+  },
+  "accentRed": {
+    "message": "Red"
+  },
+  "markAllRead": {
+    "message": "Mark all as read"
+  },
+  "markAllConfirm": {
+    "message": "Mark $1 as read?"
+  },
+  "markingAll": {
+    "message": "Marking…"
+  },
+  "openActionSettings": {
+    "message": "Open settings"
+  },
+  "sectionBackup": {
+    "message": "Backup"
+  },
+  "backupHelp": {
+    "message": "Removing the extension deletes its data (by design). Export your settings (theme, accounts, client ID) to a file and import it after reinstalling. Tip: to update, use Reload in chrome://extensions instead of removing; that keeps everything."
+  },
+  "exportSettings": {
+    "message": "Export settings"
+  },
+  "importSettings": {
+    "message": "Import settings"
+  },
+  "exported": {
+    "message": "Saved as pigeonhole-settings.json in your downloads."
+  },
+  "imported": {
+    "message": "Settings imported. Connected accounts reconnect automatically on first use."
+  },
+  "importFailed": {
+    "message": "That file isn't a Pigeonhole settings file."
+  },
+  "reconnecting": {
+    "message": "Checking which accounts you already approved…"
+  },
+  "reconnected": {
+    "message": "Saved. $1 account(s) reconnected automatically."
   }
 }
