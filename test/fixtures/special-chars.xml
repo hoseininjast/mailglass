@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed version="0.3" xmlns="http://purl.org/atom/ns#">
+  <title>Gmail - صندوق ورودی برای bob.test+tag@example.org</title>
+  <tagline>New messages in your Gmail Inbox</tagline>
+  <fullcount>4</fullcount>
+  <link rel="alternate" href="https://mail.google.com/mail" type="text/html" />
+  <modified>2026-12-01T09:00:00Z</modified>
+  <entry>
+    <title>Q&amp;A: &lt;script&gt;alert(1)&lt;/script&gt; &quot;quoted&quot; &#39;single&#39;</title>
+    <summary>Tom &amp; Jerry &#x1F600; caf&#233; — done</summary>
+    <link rel="alternate" href="https://mail.google.com/mail?account_id=bob.test%2Btag@example.org&amp;message_id=18c0a1b2c3d4e5f6&amp;view=conv&amp;extsrc=atom" type="text/html" />
+    <modified>2026-12-01T08:59:00Z</modified>
+    <issued>2026-12-01T08:59:00Z</issued>
+    <id>tag:gmail.google.com,2004:1700000000000000001</id>
+    <author><name>Tom &amp; Co.</name><email>Tom@Example.COM</email></author>
+  </entry>
+  <entry>
+    <title>سلام! جلسه‌ی فردا ساعت ۱۰ 📅</title>
+    <summary>لطفاً گزارش را تا پایان روز ارسال کنید. Thanks!</summary>
+    <link rel="alternate" href="https://mail.google.com/mail?account_id=bob.test%2Btag@example.org&amp;message_id=18c0a1b2c3d4e5f7&amp;view=conv&amp;extsrc=atom" type="text/html" />
+    <modified>2026-12-01T08:00:00Z</modified>
+    <issued>2026-12-01T08:00:00Z</issued>
+    <id>tag:gmail.google.com,2004:1700000000000000002</id>
+    <author><name>مریم</name><email>maryam@example.net</email></author>
+  </entry>
+  <entry>
+    <title><![CDATA[Raw <b>CDATA</b> & stuff]]></title>
+    <summary/>
+    <link rel="alternate" href="javascript:alert(1)" type="text/html" />
+    <modified>2026-12-01T07:00:00Z</modified>
+    <issued>2026-12-01T07:00:00Z</issued>
+    <id>tag:gmail.google.com,2004:1700000000000000003</id>
+    <author><name></name><email>noreply@example.com</email></author>
+  </entry>
+  <entry>
+    <title>שלום 👋🏽 multi‑line
+      subject</title>
+    <summary>Emoji family 👨‍👩‍👧 and unknown &bogus; entity</summary>
+    <link rel="alternate" href="https://mail.google.com/mail?account_id=bob.test%2Btag@example.org&amp;message_id=18c0a1b2c3d4e5f8&amp;view=conv&amp;extsrc=atom" type="text/html" />
+    <modified>2026-12-01T06:00:00Z</modified>
+    <issued>2026-12-01T06:00:00Z</issued>
+    <id>tag:gmail.google.com,2004:1700000000000000004</id>
+    <author><name>Dana</name><email>dana@example.com</email></author>
+  </entry>
+</feed>

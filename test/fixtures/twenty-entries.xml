@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed version="0.3" xmlns="http://purl.org/atom/ns#">
+<title>Gmail - Inbox for carol@example.com</title>
+<tagline>New messages in your Gmail Inbox</tagline>
+<fullcount>137</fullcount>
+<link rel="alternate" href="https://mail.google.com/mail" type="text/html" />
+<modified>2026-12-01T12:00:00Z</modified>
+<entry>
+<title>Subject number 1</title>
+<summary>Snippet for message 1</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000001&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T11:58:00Z</modified>
+<issued>2026-12-01T11:58:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000001</id>
+<author><name>Sender 1</name><email>sender1@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 2</title>
+<summary>Snippet for message 2</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000002&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T11:57:00Z</modified>
+<issued>2026-12-01T11:57:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000002</id>
+<author><name>Sender 2</name><email>sender2@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 3</title>
+<summary>Snippet for message 3</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000003&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T11:56:00Z</modified>
+<issued>2026-12-01T11:56:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000003</id>
+<author><name>Sender 3</name><email>sender3@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 4</title>
+<summary>Snippet for message 4</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000004&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T11:55:00Z</modified>
+<issued>2026-12-01T11:55:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000004</id>
+<author><name>Sender 4</name><email>sender4@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 5</title>
+<summary>Snippet for message 5</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000005&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T11:54:00Z</modified>
+<issued>2026-12-01T11:54:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000005</id>
+<author><name>Sender 5</name><email>sender5@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 6</title>
+<summary>Snippet for message 6</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000006&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T10:53:00Z</modified>
+<issued>2026-12-01T10:53:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000006</id>
+<author><name>Sender 6</name><email>sender6@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 7</title>
+<summary>Snippet for message 7</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000007&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T10:52:00Z</modified>
+<issued>2026-12-01T10:52:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000007</id>
+<author><name>Sender 7</name><email>sender7@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 8</title>
+<summary>Snippet for message 8</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000008&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T10:51:00Z</modified>
+<issued>2026-12-01T10:51:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000008</id>
+<author><name>Sender 8</name><email>sender8@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 9</title>
+<summary>Snippet for message 9</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000009&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T10:50:00Z</modified>
+<issued>2026-12-01T10:50:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000009</id>
+<author><name>Sender 9</name><email>sender9@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 10</title>
+<summary>Snippet for message 10</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c000000000000a&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T10:49:00Z</modified>
+<issued>2026-12-01T10:49:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000010</id>
+<author><name>Sender 10</name><email>sender10@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 11</title>
+<summary>Snippet for message 11</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c000000000000b&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T10:48:00Z</modified>
+<issued>2026-12-01T10:48:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000011</id>
+<author><name>Sender 11</name><email>sender11@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 12</title>
+<summary>Snippet for message 12</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c000000000000c&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T09:47:00Z</modified>
+<issued>2026-12-01T09:47:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000012</id>
+<author><name>Sender 12</name><email>sender12@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 13</title>
+<summary>Snippet for message 13</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c000000000000d&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T09:46:00Z</modified>
+<issued>2026-12-01T09:46:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000013</id>
+<author><name>Sender 13</name><email>sender13@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 14</title>
+<summary>Snippet for message 14</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c000000000000e&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T09:45:00Z</modified>
+<issued>2026-12-01T09:45:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000014</id>
+<author><name>Sender 14</name><email>sender14@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 15</title>
+<summary>Snippet for message 15</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c000000000000f&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T09:44:00Z</modified>
+<issued>2026-12-01T09:44:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000015</id>
+<author><name>Sender 15</name><email>sender15@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 16</title>
+<summary>Snippet for message 16</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000010&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T09:43:00Z</modified>
+<issued>2026-12-01T09:43:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000016</id>
+<author><name>Sender 16</name><email>sender16@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 17</title>
+<summary>Snippet for message 17</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000011&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T09:42:00Z</modified>
+<issued>2026-12-01T09:42:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000017</id>
+<author><name>Sender 17</name><email>sender17@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 18</title>
+<summary>Snippet for message 18</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000012&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T08:41:00Z</modified>
+<issued>2026-12-01T08:41:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000018</id>
+<author><name>Sender 18</name><email>sender18@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 19</title>
+<summary>Snippet for message 19</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000013&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T08:40:00Z</modified>
+<issued>2026-12-01T08:40:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000019</id>
+<author><name>Sender 19</name><email>sender19@example.com</email></author>
+</entry>
+<entry>
+<title>Subject number 20</title>
+<summary>Snippet for message 20</summary>
+<link rel="alternate" href="https://mail.google.com/mail?account_id=carol@example.com&amp;message_id=18c0000000000014&amp;view=conv&amp;extsrc=atom" type="text/html" />
+<modified>2026-12-01T08:39:00Z</modified>
+<issued>2026-12-01T08:39:00Z</issued>
+<id>tag:gmail.google.com,2004:1700000000000000020</id>
+<author><name>Sender 20</name><email>sender20@example.com</email></author>
+</entry>
+</feed>

@@ -1,0 +1,14 @@
+{
+  "name": "pigeonhole",
+  "private": true,
+  "description": "Development scripts for Pigeonhole. The extension itself has no dependencies and no build step.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "pack": "sh scripts/pack.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

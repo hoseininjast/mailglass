@@ -1,0 +1,21 @@
+# Build output
+dist/
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Node (no dependencies are used, but keep it clean)
+node_modules/
+npm-debug.log*
+
+# Local / secret material — never commit
+.env
+.env.*
+*.pem
+*.crx
+.claude/settings.local.json
