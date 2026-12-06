@@ -15,6 +15,7 @@ import { THEME_IDS, ACCENT_IDS, ACCOUNT_COLORS } from './themes.js';
  * @property {string} theme   One of THEME_IDS
  * @property {string} accent  One of ACCENT_IDS
  * @property {number} dndUntil Epoch ms; 0 = Do Not Disturb off
+ * @property {boolean} effects Glass effects (blur, color wash); off = solid, cheapest to draw
  * @property {Record<string, AccountPrefs>} accounts Keyed by lowercase address
  */
 
@@ -25,6 +26,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   theme: 'system',
   accent: 'blue',
   dndUntil: 0,
+  effects: true,
   accounts: {},
 });
 
@@ -56,6 +58,7 @@ export function normalizeSettings(raw) {
     theme: typeof r.theme === 'string' && THEME_IDS.includes(r.theme) ? r.theme : DEFAULT_SETTINGS.theme,
     accent: typeof r.accent === 'string' && ACCENT_IDS.includes(r.accent) ? r.accent : DEFAULT_SETTINGS.accent,
     dndUntil: Number.isFinite(r.dndUntil) && Number(r.dndUntil) > 0 ? Number(r.dndUntil) : 0,
+    effects: typeof r.effects === 'boolean' ? r.effects : DEFAULT_SETTINGS.effects,
     accounts,
   };
 }

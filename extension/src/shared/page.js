@@ -36,7 +36,7 @@ const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 export async function initTheme() {
   const apply = async () => {
     const s = await loadSettings();
-    applyTheme(document.documentElement, s.theme, s.accent, darkQuery.matches);
+    applyTheme(document.documentElement, s.theme, s.accent, darkQuery.matches, s.effects);
   };
   await apply();
   darkQuery.addEventListener('change', apply);
