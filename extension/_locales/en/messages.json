@@ -1,0 +1,268 @@
+{
+  "extName": {
+    "message": "Pigeonhole",
+    "description": "Extension name. Brand only; do not add Gmail/Google."
+  },
+  "extDescription": {
+    "message": "Free, open-source unread mail counter and notifier for Gmail with unlimited accounts. No tracking."
+  },
+  "actionTitle": {
+    "message": "Pigeonhole"
+  },
+  "badgeTitle": {
+    "message": "$1 unread",
+    "description": "Toolbar tooltip; $1 = number"
+  },
+  "badgeTitleError": {
+    "message": "couldn't check mail"
+  },
+  "badgeTitleSignedOut": {
+    "message": "not signed in to Gmail"
+  },
+  "unknownSender": {
+    "message": "Unknown sender"
+  },
+  "noSubject": {
+    "message": "(no subject)"
+  },
+  "notifGroupTitle": {
+    "message": "$1 new messages"
+  },
+  "notifGroupManyAccounts": {
+    "message": "Several accounts"
+  },
+  "errNetwork": {
+    "message": "Can't reach Gmail. Check your internet connection."
+  },
+  "errTimeout": {
+    "message": "Gmail took too long to answer. Will retry."
+  },
+  "errRateLimited": {
+    "message": "Gmail asked us to slow down. Try a longer check interval."
+  },
+  "errParse": {
+    "message": "Gmail's feed looks different than expected. An update may be needed."
+  },
+  "errHttp": {
+    "message": "Gmail returned an error ($1). Will retry."
+  },
+  "errGeneric": {
+    "message": "Something went wrong while checking mail. Will retry."
+  },
+  "dndLabel": {
+    "message": "Do not disturb"
+  },
+  "dndOff": {
+    "message": "Alerts on"
+  },
+  "dndHour": {
+    "message": "Mute 1 hour"
+  },
+  "dndTomorrow": {
+    "message": "Mute until tomorrow"
+  },
+  "dndUntil": {
+    "message": "Muted until $1"
+  },
+  "refresh": {
+    "message": "Check now"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "accounts": {
+    "message": "Accounts"
+  },
+  "loading": {
+    "message": "Checking mail…"
+  },
+  "openGmail": {
+    "message": "Open Gmail"
+  },
+  "allAccounts": {
+    "message": "All"
+  },
+  "stateSignedOutShort": {
+    "message": "signed out"
+  },
+  "stateSignedOut": {
+    "message": "Signed out"
+  },
+  "stateError": {
+    "message": "Couldn't check"
+  },
+  "unreadCount": {
+    "message": "$1 unread"
+  },
+  "bannerAccountError": {
+    "message": "Couldn't check $1: $2 Showing the last messages we saw."
+  },
+  "bannerManyErrors": {
+    "message": "Some accounts couldn't be checked: $1"
+  },
+  "emptyErrorTitle": {
+    "message": "Couldn't check your mail"
+  },
+  "emptyErrorBody": {
+    "message": "Pigeonhole will try again automatically. You can also press Check now."
+  },
+  "signedOutTitle": {
+    "message": "You're not signed in to Gmail"
+  },
+  "signedOutBody": {
+    "message": "Sign in to Gmail in this browser and your accounts will show up here. Pigeonhole never sees your password."
+  },
+  "signIn": {
+    "message": "Sign in to Gmail"
+  },
+  "accountSignedOutTitle": {
+    "message": "This account is signed out"
+  },
+  "accountSignedOutBody": {
+    "message": "Sign in to $1 again in this browser to see its mail."
+  },
+  "unreadNotInInbox": {
+    "message": "Unread mail exists, but none is in the feed right now."
+  },
+  "emptyInbox": {
+    "message": "No unread mail. Nice."
+  },
+  "moreInGmail": {
+    "message": "$1 more unread in Gmail"
+  },
+  "messageAria": {
+    "message": "From $1: $2. $3. Account $4. Opens in Gmail."
+  },
+  "updated": {
+    "message": "Updated $1"
+  },
+  "justNow": {
+    "message": "just now"
+  },
+  "optionsTitle": {
+    "message": "Pigeonhole settings"
+  },
+  "optionsIntro": {
+    "message": "Changes are saved as you make them and stay on this device."
+  },
+  "sectionAccounts": {
+    "message": "Accounts"
+  },
+  "accountsHelp": {
+    "message": "Accounts appear here automatically when you're signed in to them in this browser. Turn one off to hide it from the badge, popup and notifications."
+  },
+  "accountsEmpty": {
+    "message": "No accounts found yet. Sign in to Gmail in this browser, then open the toolbar popup."
+  },
+  "enableAccount": {
+    "message": "Check"
+  },
+  "accountLabel": {
+    "message": "Display name"
+  },
+  "accountColor": {
+    "message": "Color"
+  },
+  "forgetAccount": {
+    "message": "Forget account"
+  },
+  "colorBlue": {
+    "message": "Blue"
+  },
+  "colorRed": {
+    "message": "Red"
+  },
+  "colorGreen": {
+    "message": "Green"
+  },
+  "colorOrange": {
+    "message": "Orange"
+  },
+  "colorPurple": {
+    "message": "Purple"
+  },
+  "colorTeal": {
+    "message": "Teal"
+  },
+  "colorOlive": {
+    "message": "Olive"
+  },
+  "sectionAppearance": {
+    "message": "Appearance"
+  },
+  "themeLegend": {
+    "message": "Theme"
+  },
+  "accentLegend": {
+    "message": "Accent color"
+  },
+  "accentContrastNote": {
+    "message": "The high-contrast theme always uses yellow for maximum legibility."
+  },
+  "themeSystem": {
+    "message": "Match system"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themePaper": {
+    "message": "Paper"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "themeAmoled": {
+    "message": "AMOLED black"
+  },
+  "themeForest": {
+    "message": "Forest"
+  },
+  "themeContrast": {
+    "message": "High contrast"
+  },
+  "accentBlue": {
+    "message": "Blue"
+  },
+  "accentTeal": {
+    "message": "Teal"
+  },
+  "accentGreen": {
+    "message": "Green"
+  },
+  "accentOrange": {
+    "message": "Orange"
+  },
+  "accentRose": {
+    "message": "Rose"
+  },
+  "accentViolet": {
+    "message": "Violet"
+  },
+  "sectionChecking": {
+    "message": "Checking and notifications"
+  },
+  "pollLabel": {
+    "message": "Check for new mail every"
+  },
+  "minutes": {
+    "message": "$1 min"
+  },
+  "notificationsLabel": {
+    "message": "Show a desktop notification for new mail"
+  },
+  "notificationsHelp": {
+    "message": "More than three new messages at once are grouped into one notification. Do Not Disturb is in the toolbar popup."
+  },
+  "sectionPrivacy": {
+    "message": "Privacy"
+  },
+  "privacyText": {
+    "message": "Pigeonhole reads your inbox feed directly from mail.google.com using the session already in this browser. Nothing is sent anywhere else, and there is no analytics or tracking."
+  },
+  "versionLabel": {
+    "message": "Version $1"
+  },
+  "saved": {
+    "message": "Saved"
+  }
+}

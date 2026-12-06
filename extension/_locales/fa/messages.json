@@ -1,0 +1,266 @@
+{
+  "extName": {
+    "message": "Pigeonhole"
+  },
+  "extDescription": {
+    "message": "شمارنده و اعلان رایگان و متن‌باز ایمیل‌های خوانده‌نشده برای Gmail، با حساب‌های نامحدود و بدون ردیابی."
+  },
+  "actionTitle": {
+    "message": "Pigeonhole"
+  },
+  "badgeTitle": {
+    "message": "$1 خوانده‌نشده"
+  },
+  "badgeTitleError": {
+    "message": "بررسی ایمیل ممکن نشد"
+  },
+  "badgeTitleSignedOut": {
+    "message": "وارد Gmail نشده‌اید"
+  },
+  "unknownSender": {
+    "message": "فرستنده‌ی نامشخص"
+  },
+  "noSubject": {
+    "message": "(بدون موضوع)"
+  },
+  "notifGroupTitle": {
+    "message": "$1 پیام جدید"
+  },
+  "notifGroupManyAccounts": {
+    "message": "چند حساب"
+  },
+  "errNetwork": {
+    "message": "دسترسی به Gmail ممکن نیست. اتصال اینترنت را بررسی کنید."
+  },
+  "errTimeout": {
+    "message": "پاسخ Gmail خیلی طول کشید. دوباره تلاش می‌شود."
+  },
+  "errRateLimited": {
+    "message": "Gmail درخواست کرد کندتر بررسی کنیم. فاصله‌ی بررسی را بیشتر کنید."
+  },
+  "errParse": {
+    "message": "قالب فید Gmail با انتظار ما فرق دارد. شاید به‌روزرسانی لازم باشد."
+  },
+  "errHttp": {
+    "message": "Gmail خطا برگرداند ($1). دوباره تلاش می‌شود."
+  },
+  "errGeneric": {
+    "message": "هنگام بررسی ایمیل مشکلی پیش آمد. دوباره تلاش می‌شود."
+  },
+  "dndLabel": {
+    "message": "مزاحم نشوید"
+  },
+  "dndOff": {
+    "message": "اعلان‌ها روشن"
+  },
+  "dndHour": {
+    "message": "بی‌صدا تا ۱ ساعت"
+  },
+  "dndTomorrow": {
+    "message": "بی‌صدا تا فردا"
+  },
+  "dndUntil": {
+    "message": "بی‌صدا تا $1"
+  },
+  "refresh": {
+    "message": "همین حالا بررسی کن"
+  },
+  "settings": {
+    "message": "تنظیمات"
+  },
+  "accounts": {
+    "message": "حساب‌ها"
+  },
+  "loading": {
+    "message": "در حال بررسی ایمیل…"
+  },
+  "openGmail": {
+    "message": "باز کردن Gmail"
+  },
+  "allAccounts": {
+    "message": "همه"
+  },
+  "stateSignedOutShort": {
+    "message": "خارج‌شده"
+  },
+  "stateSignedOut": {
+    "message": "خارج شده"
+  },
+  "stateError": {
+    "message": "بررسی نشد"
+  },
+  "unreadCount": {
+    "message": "$1 خوانده‌نشده"
+  },
+  "bannerAccountError": {
+    "message": "بررسی $1 ممکن نشد: $2 آخرین پیام‌های دیده‌شده نمایش داده می‌شوند."
+  },
+  "bannerManyErrors": {
+    "message": "بعضی حساب‌ها بررسی نشدند: $1"
+  },
+  "emptyErrorTitle": {
+    "message": "بررسی ایمیل ممکن نشد"
+  },
+  "emptyErrorBody": {
+    "message": "Pigeonhole خودکار دوباره تلاش می‌کند. می‌توانید «همین حالا بررسی کن» را هم بزنید."
+  },
+  "signedOutTitle": {
+    "message": "وارد Gmail نشده‌اید"
+  },
+  "signedOutBody": {
+    "message": "در همین مرورگر وارد Gmail شوید تا حساب‌هایتان اینجا نمایش داده شوند. Pigeonhole هیچ‌وقت رمز عبور شما را نمی‌بیند."
+  },
+  "signIn": {
+    "message": "ورود به Gmail"
+  },
+  "accountSignedOutTitle": {
+    "message": "از این حساب خارج شده‌اید"
+  },
+  "accountSignedOutBody": {
+    "message": "برای دیدن ایمیل‌های $1 دوباره در همین مرورگر وارد آن شوید."
+  },
+  "unreadNotInInbox": {
+    "message": "ایمیل خوانده‌نشده هست، ولی الان در فید نیست."
+  },
+  "emptyInbox": {
+    "message": "ایمیل خوانده‌نشده‌ای نیست."
+  },
+  "moreInGmail": {
+    "message": "$1 ایمیل خوانده‌نشده‌ی دیگر در Gmail"
+  },
+  "messageAria": {
+    "message": "از $1: $2. $3. حساب $4. در Gmail باز می‌شود."
+  },
+  "updated": {
+    "message": "به‌روزرسانی: $1"
+  },
+  "justNow": {
+    "message": "همین الان"
+  },
+  "optionsTitle": {
+    "message": "تنظیمات Pigeonhole"
+  },
+  "optionsIntro": {
+    "message": "تغییرات همان لحظه ذخیره می‌شوند و فقط روی همین دستگاه می‌مانند."
+  },
+  "sectionAccounts": {
+    "message": "حساب‌ها"
+  },
+  "accountsHelp": {
+    "message": "حساب‌هایی که در این مرورگر واردشان شده‌اید خودکار اینجا می‌آیند. با خاموش کردن هر حساب، از نشان، پنجره و اعلان‌ها حذف می‌شود."
+  },
+  "accountsEmpty": {
+    "message": "هنوز حسابی پیدا نشده. در این مرورگر وارد Gmail شوید و بعد پنجره‌ی افزونه را باز کنید."
+  },
+  "enableAccount": {
+    "message": "بررسی"
+  },
+  "accountLabel": {
+    "message": "نام نمایشی"
+  },
+  "accountColor": {
+    "message": "رنگ"
+  },
+  "forgetAccount": {
+    "message": "فراموش کردن حساب"
+  },
+  "colorBlue": {
+    "message": "آبی"
+  },
+  "colorRed": {
+    "message": "قرمز"
+  },
+  "colorGreen": {
+    "message": "سبز"
+  },
+  "colorOrange": {
+    "message": "نارنجی"
+  },
+  "colorPurple": {
+    "message": "بنفش"
+  },
+  "colorTeal": {
+    "message": "فیروزه‌ای"
+  },
+  "colorOlive": {
+    "message": "زیتونی"
+  },
+  "sectionAppearance": {
+    "message": "ظاهر"
+  },
+  "themeLegend": {
+    "message": "پوسته"
+  },
+  "accentLegend": {
+    "message": "رنگ تأکیدی"
+  },
+  "accentContrastNote": {
+    "message": "پوسته‌ی کنتراست بالا برای خوانایی بیشتر همیشه از زرد استفاده می‌کند."
+  },
+  "themeSystem": {
+    "message": "مطابق سیستم"
+  },
+  "themeLight": {
+    "message": "روشن"
+  },
+  "themePaper": {
+    "message": "کاغذی"
+  },
+  "themeDark": {
+    "message": "تیره"
+  },
+  "themeAmoled": {
+    "message": "مشکی AMOLED"
+  },
+  "themeForest": {
+    "message": "جنگلی"
+  },
+  "themeContrast": {
+    "message": "کنتراست بالا"
+  },
+  "accentBlue": {
+    "message": "آبی"
+  },
+  "accentTeal": {
+    "message": "فیروزه‌ای"
+  },
+  "accentGreen": {
+    "message": "سبز"
+  },
+  "accentOrange": {
+    "message": "نارنجی"
+  },
+  "accentRose": {
+    "message": "گلی"
+  },
+  "accentViolet": {
+    "message": "بنفش"
+  },
+  "sectionChecking": {
+    "message": "بررسی و اعلان‌ها"
+  },
+  "pollLabel": {
+    "message": "بررسی ایمیل جدید هر"
+  },
+  "minutes": {
+    "message": "$1 دقیقه"
+  },
+  "notificationsLabel": {
+    "message": "برای ایمیل جدید اعلان دسکتاپ نشان بده"
+  },
+  "notificationsHelp": {
+    "message": "اگر بیش از سه پیام جدید با هم برسد، در یک اعلان جمع می‌شوند. «مزاحم نشوید» در پنجره‌ی افزونه است."
+  },
+  "sectionPrivacy": {
+    "message": "حریم خصوصی"
+  },
+  "privacyText": {
+    "message": "Pigeonhole فید صندوق ورودی را مستقیم از mail.google.com و با همان نشست موجود در این مرورگر می‌خواند. هیچ داده‌ای جای دیگری فرستاده نمی‌شود و هیچ آمارگیری یا ردیابی‌ای وجود ندارد."
+  },
+  "versionLabel": {
+    "message": "نسخه‌ی $1"
+  },
+  "saved": {
+    "message": "ذخیره شد"
+  }
+}
