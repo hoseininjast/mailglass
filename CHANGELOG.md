@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-07
+
+### Added
+
+- Multi-account unread counter for Gmail using the browser's existing session
+  and the Gmail Atom feed (no OAuth, no server).
+- Automatic account discovery across `/u/0` … `/u/9` with deduplication.
+- Toolbar badge with total unread across enabled accounts (capped at 999+),
+  red on errors.
+- Popup with account switcher, per-account colors and counts, unread list,
+  refresh, Do Not Disturb (1 hour / until tomorrow) and clear signed-out and
+  error states.
+- Desktop notifications with a silent first-run baseline and grouping above
+  three new messages; clicks reuse an open Gmail tab for the right account.
+- Options page: theme (system, light, paper, dark, AMOLED black, forest, high
+  contrast), accent color, per-account enable/label/color, poll interval
+  (1–15 min), notifications toggle, forget signed-out accounts.
+- English and Persian localization with right-to-left layout and
+  locale-aware dates.
+- Unit tests for the feed parser, account discovery, new-mail detection,
+  poll merging, date formatting and theme contrast.
+- Release packaging script and GitHub Actions workflow.
+
+[Unreleased]: https://github.com/OWNER/REPO/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/OWNER/REPO/releases/tag/v1.0.0

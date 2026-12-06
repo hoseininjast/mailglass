@@ -1,0 +1,46 @@
+name: Release
+
+# Builds the extension zip when a version tag (e.g. v1.0.0) is pushed and
+# attaches it to a GitHub Release. Only first-party GitHub actions are used.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write # needed to create the release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Check tag matches manifest version
+        run: |
+          MANIFEST_VERSION=$(node -p "require('./extension/manifest.json').version")
+          if [ "v$MANIFEST_VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match manifest version $MANIFEST_VERSION" >&2
+            exit 1
+          fi
+
+      - name: Pack
+        run: sh scripts/pack.sh
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Pigeonhole $GITHUB_REF_NAME" \
+            --notes "See CHANGELOG.md for details. Install: unzip, then chrome://extensions → Developer mode → Load unpacked."
