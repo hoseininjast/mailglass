@@ -264,5 +264,11 @@
   },
   "saved": {
     "message": "Saved"
+  },
+  "effectsLabel": {
+    "message": "Glass effects"
+  },
+  "effectsHelp": {
+    "message": "Blur and a soft color wash. Turn this off on slow computers for a solid, lighter look."
   }
 }

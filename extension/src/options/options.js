@@ -1,6 +1,6 @@
 // @ts-check
 import { localize, initTheme, t, el, locale } from '../shared/page.js';
-import { THEME_IDS, ACCENTS, ACCENT_IDS, ACCOUNT_COLORS, resolveTheme } from '../lib/themes.js';
+import { THEME_IDS, ACCENTS, ACCENT_IDS, ACCOUNT_COLORS, resolveTheme, rgba } from '../lib/themes.js';
 import { loadSettings, updateSettings, MIN_POLL, MAX_POLL, MAX_LABEL } from '../lib/settings.js';
 import { formatCount } from '../lib/format.js';
 
@@ -45,6 +45,8 @@ function renderThemes(s) {
     preview.style.setProperty('--p-text', p.text);
     preview.style.setProperty('--p-muted', p.muted);
     preview.style.setProperty('--p-accent', p.accent);
+    preview.style.setProperty('--p-glow1', rgba(p.glow1, p.glowAlpha));
+    preview.style.setProperty('--p-glow2', rgba(p.glow2, p.glowAlpha));
     preview.append(el('i'), el('i'), el('i'));
     const nameRow = el('span', { className: 'theme-name' });
     nameRow.append(el('span', { text: t(themeKey(id)) }), el('span', { className: 'check-mark', text: '✓', attrs: { 'aria-hidden': 'true' } }));
@@ -79,6 +81,9 @@ function renderAccents(s) {
   if (s.theme === 'contrast') {
     wrap.append(el('p', { className: 'muted small', text: t('accentContrastNote') }));
   }
+  const effects = /** @type {HTMLInputElement} */ ($('effects'));
+  effects.checked = s.effects;
+  effects.onchange = () => save((x) => ({ ...x, effects: effects.checked }));
 }
 
 // --------------------------------------------------------------- checking
@@ -118,7 +123,7 @@ function renderAccounts(s, accounts) {
     const idBase = `acct-${n}`;
 
     const top = el('div', { className: 'account-top' });
-    const enabled = el('input', { attrs: { type: 'checkbox', id: `${idBase}-on` } });
+    const enabled = el('input', { attrs: { type: 'checkbox', role: 'switch', id: `${idBase}-on` } });
     enabled.checked = prefs.enabled;
     enabled.addEventListener('change', () => setPrefs(a.email, { enabled: enabled.checked }));
     const enabledLabel = el('label', { attrs: { for: `${idBase}-on` } });

@@ -10,19 +10,20 @@
 </head>
 <body>
   <main class="page">
-    <header class="page-head">
+    <header class="page-head card glass">
+      <img src="../../icons/icon-48.png" width="48" height="48" alt="">
       <h1 data-i18n="optionsTitle">Pigeonhole settings</h1>
       <p class="muted" data-i18n="optionsIntro">Changes are saved as you make them and stay on this device.</p>
     </header>
 
-    <section aria-labelledby="h-accounts">
+    <section class="card glass" aria-labelledby="h-accounts">
       <h2 id="h-accounts" data-i18n="sectionAccounts">Accounts</h2>
       <p class="muted" data-i18n="accountsHelp">Accounts appear here automatically when you are signed in to them in this browser.</p>
       <ul class="accounts" id="accounts"></ul>
       <p class="empty muted" id="accounts-empty" data-i18n="accountsEmpty" hidden>No accounts found yet. Sign in to Gmail in this browser, then open the toolbar popup.</p>
     </section>
 
-    <section aria-labelledby="h-appearance">
+    <section class="card glass" aria-labelledby="h-appearance">
       <h2 id="h-appearance" data-i18n="sectionAppearance">Appearance</h2>
       <fieldset>
         <legend data-i18n="themeLegend">Theme</legend>
@@ -32,9 +33,14 @@
         <legend data-i18n="accentLegend">Accent color</legend>
         <div class="swatches" id="accents"></div>
       </fieldset>
+      <div class="field check">
+        <input type="checkbox" id="effects" role="switch">
+        <label for="effects" data-i18n="effectsLabel">Glass effects</label>
+      </div>
+      <p class="muted small" data-i18n="effectsHelp">Blur and color wash. Turn off on slow computers for a solid, lighter look.</p>
     </section>
 
-    <section aria-labelledby="h-checking">
+    <section class="card glass" aria-labelledby="h-checking">
       <h2 id="h-checking" data-i18n="sectionChecking">Checking and notifications</h2>
       <div class="field">
         <label for="poll" data-i18n="pollLabel">Check for new mail every</label>
@@ -43,13 +49,13 @@
         </div>
       </div>
       <div class="field check">
-        <input type="checkbox" id="notifications">
+        <input type="checkbox" id="notifications" role="switch">
         <label for="notifications" data-i18n="notificationsLabel">Show a desktop notification for new mail</label>
       </div>
       <p class="muted small" data-i18n="notificationsHelp">More than three new messages at once are grouped into one notification. Do Not Disturb is in the toolbar popup.</p>
     </section>
 
-    <section aria-labelledby="h-privacy">
+    <section class="card glass" aria-labelledby="h-privacy">
       <h2 id="h-privacy" data-i18n="sectionPrivacy">Privacy</h2>
       <p data-i18n="privacyText">Pigeonhole reads your inbox feed directly from mail.google.com using the session already in this browser. Nothing is sent anywhere else, and there is no analytics or tracking.</p>
       <p class="muted small" id="version"></p>

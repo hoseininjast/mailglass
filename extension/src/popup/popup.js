@@ -150,7 +150,7 @@ function renderPanel(accounts) {
 
   if (accounts.length === 0) {
     if (!view.meta.lastPoll) {
-      panel.append(el('p', { className: 'state', text: t('loading') }));
+      panel.append(el('p', { className: 'state glass', text: t('loading') }));
       return;
     }
     if (view.meta.lastError) {
@@ -179,6 +179,7 @@ function renderPanel(accounts) {
   }
   items.sort((x, y) => (Date.parse(y.entry.modified) || 0) - (Date.parse(x.entry.modified) || 0));
 
+  const card = el('section', { className: 'list-card glass' });
   const head = el('h2', { className: 'group-head' });
   if (single) {
     const dot = el('span', { className: 'dot', attrs: { 'aria-hidden': 'true' } });
@@ -188,37 +189,48 @@ function renderPanel(accounts) {
     head.append(el('span', { text: t('allAccounts') }));
   }
   head.append(el('span', { className: 'count', text: t('unreadCount', [formatCount(unread, locale)]) }));
-  panel.append(head);
+  card.append(head);
+  panel.append(card);
 
   if (items.length === 0) {
-    panel.append(el('p', { className: 'state', text: unread > 0 ? t('unreadNotInInbox') : t('emptyInbox') }));
+    card.append(el('p', { className: 'state', text: unread > 0 ? t('unreadNotInInbox') : t('emptyInbox') }));
     return;
   }
 
   const list = el('ul', { className: 'list' });
   const now = Date.now();
+  const showAccount = !single;
   for (const { entry, account } of items) {
-    list.append(messageRow(entry, account, now));
+    list.append(messageRow(entry, account, now, showAccount));
   }
-  panel.append(list);
+  card.append(list);
 
   if (unread > items.length) {
-    const more = el('p', { className: 'more muted', text: t('moreInGmail', [formatCount(unread - items.length, locale)]) });
-    panel.append(more);
+    card.append(el('p', { className: 'more', text: t('moreInGmail', [formatCount(unread - items.length, locale)]) }));
   }
+}
+
+const graphemes = new Intl.Segmenter(locale, { granularity: 'grapheme' });
+
+/** First visible character of a name, for the avatar (emoji-safe). @param {string} name */
+function initial(name) {
+  const trimmed = name.replace(/^[\s"'(<\[]+/, '');
+  const first = graphemes.segment(trimmed)[Symbol.iterator]().next().value;
+  return first ? first.segment.toLocaleUpperCase(locale) : '?';
 }
 
 /**
  * @param {AtomEntry} entry
  * @param {AccountState} account
  * @param {number} now
+ * @param {boolean} showAccount Show the account name (the "All" view)
  */
-function messageRow(entry, account, now) {
+function messageRow(entry, account, now, showAccount) {
   const li = el('li');
   const btn = el('button', { className: 'msg', attrs: { type: 'button' } });
-  const dot = el('span', { className: 'dot', attrs: { 'aria-hidden': 'true' } });
-  dot.style.setProperty('--dot', color(account.email));
   const from = entry.authorName || entry.authorEmail || t('unknownSender');
+  const avatar = el('span', { className: 'avatar', text: initial(from), attrs: { 'aria-hidden': 'true' } });
+  avatar.style.setProperty('--dot', color(account.email));
   const subject = entry.title || t('noSubject');
   const when = entry.modified || entry.issued;
   const time = el('time', { className: 'msg-time', text: formatMessageTime(when, now, locale) });
@@ -226,10 +238,13 @@ function messageRow(entry, account, now) {
     time.setAttribute('datetime', when);
     time.title = formatFullTime(when, locale);
   }
+  const meta = el('span', { className: 'msg-meta' });
+  if (showAccount) meta.append(el('span', { className: 'msg-account', text: name(account.email), attrs: { dir: 'auto' } }));
+  meta.append(time);
   btn.append(
-    dot,
+    avatar,
     el('span', { className: 'msg-from', text: from, attrs: { dir: 'auto', title: entry.authorEmail } }),
-    time,
+    meta,
     el('span', { className: 'msg-subject', text: subject, attrs: { dir: 'auto' } }),
   );
   if (entry.summary) btn.append(el('span', { className: 'msg-snippet', text: entry.summary, attrs: { dir: 'auto' } }));
@@ -248,8 +263,9 @@ function messageRow(entry, account, now) {
  * @param {{ label: string, url: string, index: number } | null} action
  */
 function stateBox(title, body, action) {
-  const box = el('div', { className: 'state-box' });
-  box.append(el('strong', { text: title }), el('p', { text: body }));
+  const box = el('div', { className: 'state-box glass' });
+  const img = el('img', { attrs: { src: '../../icons/icon-48.png', width: '48', height: '48', alt: '' } });
+  box.append(img, el('strong', { text: title }), el('p', { text: body }));
   if (action) {
     const b = el('button', { className: 'btn btn-primary', text: action.label, attrs: { type: 'button' } });
     b.addEventListener('click', async () => {

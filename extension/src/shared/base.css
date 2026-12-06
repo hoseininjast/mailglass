@@ -1,44 +1,80 @@
 /*
- * Base styles shared by the popup and the options page.
- * All colors come from CSS custom properties set by lib/themes.js; the
- * values below are only a first-paint fallback (light / dark system).
+ * Shared design system: "glass" panels over a soft color wash.
+ *
+ * Colors come from lib/themes.js (applied as custom properties); the values
+ * below are only a first-paint fallback. Performance notes:
+ * - The wash is a single position:fixed layer with two static gradients,
+ *   so scrolling never repaints it.
+ * - Panels are plain translucent fills (no filter). Real blur
+ *   (backdrop-filter) is used only by .bar, the small sticky header/footer.
+ * - [data-effects="off"] or prefers-reduced-transparency removes the wash,
+ *   the blur and the shadows and uses opaque equivalents.
+ * - Motion is limited to opacity/transform and is removed for
+ *   prefers-reduced-motion.
  */
 :root {
-  --bg: #ffffff;
-  --surface: #f5f6f8;
-  --surface-2: #e8ebf0;
-  --text: #1a1c20;
-  --muted: #545a66;
-  --border: #8a919e;
-  --danger: #b3261e;
-  --accent: #1856c0;
+  --bg: #eceff5;
+  --text: #111318;
+  --muted: #484e5a;
+  --border: #737a88;
+  --danger: #a8221b;
+  --accent: #1650b5;
   --on-accent: #ffffff;
+  --glow-1: rgba(22, 80, 181, 0.32);
+  --glow-2: rgba(209, 140, 255, 0.32);
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.72);
+  --glass-solid: #f8f9fb;
+  --glass-strong-solid: #fafbfc;
+  --inset: rgba(255, 255, 255, 0.55);
+  --bar: rgba(255, 255, 255, 0.86);
+  --bar-solid: #fbfbfd;
+  --hover: rgba(17, 19, 24, 0.07);
+  --selected: rgba(22, 80, 181, 0.16);
+  --hairline: rgba(0, 0, 0, 0.08);
+  --highlight: rgba(255, 255, 255, 0.85);
+  --shadow: rgba(26, 35, 64, 0.1);
 
-  --radius: 6px;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --pill: 999px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Vazirmatn", Tahoma, sans-serif;
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Roboto, "Noto Sans", "Vazirmatn", Tahoma, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-md: 0.875rem;
-  --text-lg: 1rem;
+  --text-lg: 1.0625rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1c1e22;
-    --surface: #25282d;
-    --surface-2: #30343a;
-    --text: #e8eaed;
-    --muted: #a9afb9;
-    --border: #6d737e;
-    --danger: #f2a39b;
+    --bg: #0f1115;
+    --text: #f3f5f8;
+    --muted: #b9bfc9;
+    --border: #878d99;
     --accent: #8ab4f8;
     --on-accent: #000000;
+    --glow-1: rgba(22, 80, 181, 0.3);
+    --glow-2: rgba(74, 42, 168, 0.3);
+    --glass: rgba(255, 255, 255, 0.07);
+    --glass-strong: rgba(255, 255, 255, 0.1);
+    --glass-solid: #1f2125;
+    --glass-strong-solid: #27292c;
+    --inset: rgba(0, 0, 0, 0.22);
+    --bar: rgba(15, 17, 21, 0.86);
+    --bar-solid: #0f1115;
+    --hover: rgba(243, 245, 248, 0.07);
+    --selected: rgba(138, 180, 248, 0.16);
+    --hairline: rgba(255, 255, 255, 0.1);
+    --highlight: rgba(255, 255, 255, 0.12);
+    --shadow: rgba(0, 0, 0, 0.45);
   }
 }
 
@@ -51,11 +87,27 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   font-size: var(--text-md);
   line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  background: var(--bg);
+}
+
+/* The color wash: one fixed layer, painted once. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 0% 0%, var(--glow-1), transparent 60%),
+    radial-gradient(110% 80% at 100% 100%, var(--glow-2), transparent 60%);
 }
 
 button,
@@ -79,6 +131,76 @@ select {
   white-space: nowrap;
 }
 
+.sprite {
+  display: none;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---- glass surfaces ---- */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    0 10px 30px -18px var(--shadow);
+}
+
+.bar {
+  background: var(--bar);
+  border: 1px solid var(--hairline);
+  box-shadow: inset 0 1px 0 var(--highlight);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-effects="on"] .bar {
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+  }
+}
+
+/* Effects off: opaque, no wash, no blur, no shadows. Same colors. */
+[data-effects="off"] body::before {
+  display: none;
+}
+
+[data-effects="off"] .glass {
+  background: var(--glass-solid);
+  box-shadow: none;
+}
+
+[data-effects="off"] .bar {
+  background: var(--bar-solid);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body::before {
+    display: none;
+  }
+
+  .glass {
+    background: var(--glass-solid);
+    box-shadow: none;
+  }
+
+  .bar {
+    background: var(--bar-solid);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* High-contrast theme: solid, strong outlines. */
+[data-theme="contrast"] .glass,
+[data-theme="contrast"] .bar {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+/* ---- icons ---- */
 .icon {
   width: 18px;
   height: 18px;
@@ -90,33 +212,46 @@ select {
   stroke-linejoin: round;
 }
 
-/* Arrows/chevrons point the reading direction. */
+.icon-sm {
+  width: 14px;
+  height: 14px;
+}
+
 [dir="rtl"] .icon-flip {
   transform: scaleX(-1);
 }
 
+/* ---- buttons ---- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--pill);
+  background: var(--glass-strong);
+  box-shadow: inset 0 1px 0 var(--highlight);
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 
 .btn:hover {
-  background: var(--surface-2);
+  background: linear-gradient(var(--hover), var(--hover)), var(--glass-strong);
+}
+
+.btn:active,
+.icon-btn:active {
+  transform: scale(0.96);
 }
 
 .btn-primary {
+  border-color: transparent;
   background: var(--accent);
-  border-color: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px -8px var(--accent);
 }
 
 .btn-primary:hover {
@@ -127,20 +262,28 @@ select {
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: var(--glass-strong);
+  box-shadow: inset 0 1px 0 var(--highlight);
   color: var(--text);
   cursor: pointer;
+  transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 
 .icon-btn:hover {
-  background: var(--surface-2);
+  background: linear-gradient(var(--hover), var(--hover)), var(--glass-strong);
 }
 
+[data-effects="off"] .btn:not(.btn-primary),
+[data-effects="off"] .icon-btn {
+  background: var(--glass-strong-solid);
+}
+
+/* ---- account dot / avatar ---- */
 .dot {
   display: inline-block;
   width: 10px;
@@ -148,6 +291,7 @@ select {
   flex: none;
   border-radius: 50%;
   background: var(--dot, var(--accent));
+  box-shadow: 0 0 0 2px var(--highlight);
 }
 
 .spin {
@@ -160,6 +304,13 @@ select {
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -169,8 +320,4 @@ select {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-.sprite {
-  display: none;
 }
