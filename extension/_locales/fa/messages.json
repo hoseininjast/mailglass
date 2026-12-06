@@ -427,5 +427,29 @@
   },
   "replyFailed": {
     "message": "ارسال نشد. دوباره امتحان کنید یا در Gmail پاسخ دهید."
+  },
+  "openInPopupLabel": {
+    "message": "باز کردن پیام‌ها داخل Pigeonhole"
+  },
+  "markReadOnOpenLabel": {
+    "message": "علامت خوانده‌شده هنگام باز کردن"
+  },
+  "openInPopupHelp": {
+    "message": "با کلیک روی پیام، داخل همین پنجره نمایش داده می‌شود و «باز کردن در Gmail» هم یک کلیک فاصله دارد. متن کامل پیام به اتصال Gmail API نیاز دارد؛ بدون آن، پیش‌نمایشی که Gmail می‌دهد نمایش داده می‌شود."
+  },
+  "actionMarkUnread": {
+    "message": "علامت خوانده‌نشده"
+  },
+  "markedRead": {
+    "message": "خوانده‌شده شد"
+  },
+  "markingRead": {
+    "message": "در حال علامت‌گذاری…"
+  },
+  "markReadFailed": {
+    "message": "علامت‌گذاری خوانده‌شده انجام نشد."
+  },
+  "previewOnly": {
+    "message": "این پیش‌نمایشی است که Gmail می‌دهد. برای خواندن کامل پیام همین‌جا، این حساب را در تنظیمات، بخش عملیات، به Gmail API وصل کنید، یا آن را در Gmail باز کنید."
   }
 }

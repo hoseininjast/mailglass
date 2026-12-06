@@ -19,8 +19,10 @@ stays free.
 - Toolbar badge with the total unread count across enabled accounts (999+ cap)
 - Act on mail from the popup or a notification: mark as read, archive,
   report spam, move to Trash (see [Actions](#actions-two-ways))
-- With the optional Gmail API connection: read the full message and send a
-  quick reply inside the popup
+- Clicking a message opens it inside the popup and marks it as read (both
+  can be turned off), with "Open in Gmail" and "Mark as unread" one click
+  away. Without the API you see Gmail's preview text; with the optional
+  Gmail API connection you read the full message and can send a quick reply
 - Search Gmail and compose a new message from the popup footer
 - Popup with an account switcher (All + each account, with its own color),
   unread list (sender, subject, snippet, time), per-account counts, refresh

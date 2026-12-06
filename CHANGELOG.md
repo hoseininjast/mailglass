@@ -36,6 +36,9 @@ All notable changes to this project are documented here. The format follows
 - With the Gmail API connected: read the full message (shown as plain text)
   and send a quick reply inside the popup.
 - Search Gmail and compose from the popup footer.
+- Messages open inside the popup and are marked as read on open (like
+  Gmail), with "Mark as unread" and "Open in Gmail"; both behaviours have a
+  setting. Actions keep working on a message after it left the unread list.
 - New permissions: `cookies` (Gmail's anti-forgery token, mail.google.com
   only), `identity` and `https://gmail.googleapis.com/*` (optional API).
 

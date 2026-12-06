@@ -9,12 +9,18 @@ import { openInGmail } from '../lib/tabs.js';
 /** @typedef {import('../lib/settings.js').Settings} Settings */
 /** @typedef {import('../lib/atom.js').AtomEntry} AtomEntry */
 
+/**
+ * The message open in the popup. `entry` is a copy, so the reader keeps
+ * working after the message leaves the unread list (e.g. marked as read).
+ * @typedef {{ email: string, entryId: string, index: number, entry: AtomEntry, read: 'idle' | 'busy' | 'read' | 'unread' | 'failed' }} Reader
+ */
+
 const STALE_MS = 45_000;
 const ALL = '__all__';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
-/** @type {{ accounts: AccountState[], settings: Settings | null, meta: { lastPoll?: number, lastError?: string }, selected: string, reader: { email: string, entryId: string } | null }} */
+/** @type {{ accounts: AccountState[], settings: Settings | null, meta: { lastPoll?: number, lastError?: string }, selected: string, reader: Reader | null }} */
 const view = { accounts: [], settings: null, meta: {}, selected: ALL, reader: null };
 
 async function load() {
@@ -259,10 +265,8 @@ function messageRow(entry, account, now, showAccount) {
   if (entry.summary) btn.append(el('span', { className: 'msg-snippet', text: entry.summary, attrs: { dir: 'auto' } }));
   btn.setAttribute('aria-label', t('messageAria', [from, subject, formatFullTime(when, locale), name(account.email)]));
   btn.addEventListener('click', async () => {
-    if (apiConnected(account.email)) {
-      view.reader = { email: account.email, entryId: entry.id };
-      readerCache = null;
-      render();
+    if (view.settings?.openInPopup !== false) {
+      openReader(account, entry);
       return;
     }
     await openInGmail(messageUrl(account.index, entry.link), account.index);
@@ -403,20 +407,45 @@ function closeReader() {
   view.reader = null;
   readerCache = null;
   render();
+  /** @type {HTMLElement} */ ($('panel')).focus();
+}
+
+/**
+ * Open a message in the popup and, if enabled, mark it as read (like Gmail).
+ * @param {AccountState} account
+ * @param {AtomEntry} entry
+ */
+function openReader(account, entry) {
+  view.reader = { email: account.email, entryId: entry.id, index: account.index, entry: { ...entry }, read: 'idle' };
+  readerCache = null;
+  render();
+  document.getElementById('reader-back')?.focus();
+  if (view.settings?.markReadOnOpen !== false && canAct(account.email)) setRead('read');
+}
+
+/**
+ * Mark the open message as read / unread.
+ * @param {'read' | 'unread'} action
+ */
+async function setRead(action) {
+  const r = view.reader;
+  if (!r) return;
+  r.read = 'busy';
+  render();
+  const res = await chrome.runtime.sendMessage({ type: 'action', email: r.email, entryId: r.entryId, action }).catch(() => ({ ok: false }));
+  if (view.reader !== r) return;
+  r.read = res?.ok ? action : 'failed';
+  render();
 }
 
 function renderReader() {
   const panel = $('panel');
   const r = view.reader;
   if (!r) return;
-  const account = view.accounts.find((a) => a.email === r.email);
-  const entry = account?.entries.find((e) => e.id === r.entryId);
-  if (!account || !entry) {
-    closeReader();
-    return;
-  }
+  const entry = r.entry;
+  const api = apiConnected(r.email);
   const key = `${r.email}|${r.entryId}`;
-  if (!readerCache || readerCache.key !== key) {
+  if (api && (!readerCache || readerCache.key !== key)) {
     readerCache = { key, state: 'loading' };
     chrome.runtime.sendMessage({ type: 'getMessage', email: r.email, entryId: r.entryId }).then(
       (res) => {
@@ -433,6 +462,7 @@ function renderReader() {
 
   // Keep a half-typed reply across background re-renders.
   const draft = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('reply-text'))?.value || '';
+  const hadFocus = document.activeElement?.id || '';
   panel.replaceChildren();
   const card = el('article', { className: 'reader glass' });
 
@@ -440,59 +470,85 @@ function renderReader() {
   const back = el('button', { className: 'icon-btn', attrs: { type: 'button', id: 'reader-back', 'aria-label': t('back'), title: t('back') } });
   back.append(svgIcon('#i-back', 'icon icon-flip'));
   back.addEventListener('click', closeReader);
-  const open = el('button', { className: 'link-btn', attrs: { type: 'button' } });
+  const open = el('button', { className: 'link-btn', attrs: { type: 'button', id: 'reader-open' } });
   open.append(el('span', { text: t('openInGmail') }), svgIcon('#i-open', 'icon icon-sm'));
   open.addEventListener('click', async () => {
-    await openInGmail(messageUrl(account.index, entry.link), account.index);
+    await openInGmail(messageUrl(r.index, entry.link), r.index);
     window.close();
   });
   top.append(back, open);
   card.append(top);
 
-  const m = readerCache.state === 'ready' ? readerCache.message : null;
+  const m = api && readerCache?.state === 'ready' ? readerCache.message : null;
   card.append(el('h2', { className: 'reader-subject', text: (m?.subject || entry.title) || t('noSubject'), attrs: { dir: 'auto' } }));
-  const meta = el('p', { className: 'reader-meta', attrs: { dir: 'auto' } });
-  meta.textContent = [m?.from || entry.authorName || entry.authorEmail, formatFullTime(entry.modified || entry.issued, locale)].filter(Boolean).join(' · ');
-  card.append(meta);
+  card.append(el('p', {
+    className: 'reader-meta',
+    text: [m?.from || entry.authorName || entry.authorEmail, formatFullTime(entry.modified || entry.issued, locale), name(r.email)].filter(Boolean).join(' · '),
+    attrs: { dir: 'auto' },
+  }));
 
-  if (readerCache.state === 'loading') {
+  // Read state + toggle (Gmail marks a message read when you open it).
+  if (canAct(r.email)) {
+    const status = el('div', { className: 'reader-status', attrs: { role: 'status' } });
+    const label = r.read === 'busy' ? t('markingRead') : r.read === 'read' ? t('markedRead') : r.read === 'failed' ? t('markReadFailed') : '';
+    if (label) status.append(el('span', { className: r.read === 'failed' ? 'bad' : '', text: label }));
+    if (r.read !== 'busy') {
+      const toggle = el('button', {
+        className: 'link-btn',
+        text: r.read === 'read' ? t('actionMarkUnread') : t('actionMarkRead'),
+        attrs: { type: 'button', id: 'reader-toggle-read' },
+      });
+      toggle.addEventListener('click', () => setRead(r.read === 'read' ? 'unread' : 'read'));
+      status.append(toggle);
+    }
+    card.append(status);
+  }
+
+  if (!api) {
+    card.append(el('div', { className: 'reader-body', text: entry.summary || t('readerEmpty'), attrs: { dir: 'auto', tabindex: '0', 'aria-label': t('messageBody') } }));
+    card.append(el('p', { className: 'reader-note', text: t('previewOnly') }));
+  } else if (readerCache?.state === 'loading') {
     card.append(el('p', { className: 'state', text: t('loadingMessage') }));
-  } else if (readerCache.state === 'error') {
+  } else if (readerCache?.state === 'error') {
+    card.append(el('div', { className: 'reader-body', text: entry.summary || '', attrs: { dir: 'auto' } }));
     card.append(el('p', { className: 'reader-error', text: readerCache.error === 'reconnect' ? t('actionErrReconnect', [name(r.email)]) : t('readerError') }));
-  } else {
+  } else if (m) {
     const text = m.kind === 'html' ? htmlToText(m.body) : m.kind === 'text' ? m.body : '';
     card.append(el('div', { className: 'reader-body', text: text || t('readerEmpty'), attrs: { dir: 'auto', tabindex: '0', 'aria-label': t('messageBody') } }));
   }
 
-  // Actions, with labels.
-  const acts = el('div', { className: 'reader-actions' });
-  for (const [action, icon, labelKey] of [['read', '#i-check', 'actionMarkRead'], ['archive', '#i-archive', 'actionArchive'], ['spam', '#i-spam', 'actionSpam'], ['trash', '#i-trash', 'actionDelete']]) {
-    const b = el('button', { className: `btn${action === 'trash' || action === 'spam' ? ' btn-danger' : ''}`, attrs: { type: 'button' } });
-    b.append(svgIcon(icon, 'icon icon-sm'), el('span', { text: t(labelKey) }));
-    b.addEventListener('click', async () => {
-      acts.querySelectorAll('button').forEach((x) => { /** @type {HTMLButtonElement} */ (x).disabled = true; });
-      const res = await chrome.runtime.sendMessage({ type: 'action', email: r.email, entryId: r.entryId, action }).catch(() => ({ ok: false }));
-      if (res?.ok) {
-        closeReader();
-      } else {
-        acts.querySelectorAll('button').forEach((x) => { /** @type {HTMLButtonElement} */ (x).disabled = false; });
-        showError(res?.error, r.email);
-      }
-    });
-    acts.append(b);
+  // Archive / spam / delete: done with the message, back to the list.
+  if (canAct(r.email)) {
+    const acts = el('div', { className: 'reader-actions' });
+    for (const [action, icon, labelKey] of [['archive', '#i-archive', 'actionArchive'], ['spam', '#i-spam', 'actionSpam'], ['trash', '#i-trash', 'actionDelete']]) {
+      const b = el('button', { className: `btn${action !== 'archive' ? ' btn-danger' : ''}`, attrs: { type: 'button' } });
+      b.append(svgIcon(icon, 'icon icon-sm'), el('span', { text: t(labelKey) }));
+      b.addEventListener('click', async () => {
+        acts.querySelectorAll('button').forEach((x) => { /** @type {HTMLButtonElement} */ (x).disabled = true; });
+        const res = await chrome.runtime.sendMessage({ type: 'action', email: r.email, entryId: r.entryId, action }).catch(() => ({ ok: false }));
+        if (res?.ok) {
+          closeReader();
+        } else {
+          acts.querySelectorAll('button').forEach((x) => { /** @type {HTMLButtonElement} */ (x).disabled = false; });
+          showError(res?.error, r.email);
+        }
+      });
+      acts.append(b);
+    }
+    card.append(acts);
   }
-  card.append(acts);
 
-  // Quick reply (plain text, same conversation).
-  if (readerCache.state === 'ready') {
+  // Quick reply (Gmail API only).
+  if (m) {
     const form = el('form', { className: 'reply' });
     const label = el('label', { className: 'visually-hidden', text: t('replyLabel'), attrs: { for: 'reply-text' } });
     const ta = el('textarea', { attrs: { id: 'reply-text', rows: '3', dir: 'auto', maxlength: '20000', placeholder: t('replyPlaceholder', [m.replyTo || '']) } });
     ta.value = draft;
     const send = el('button', { className: 'btn btn-primary', text: t('send'), attrs: { type: 'submit' } });
     const status = el('p', { className: 'reply-status', attrs: { role: 'status' } });
-    form.append(label, ta, el('div', { className: 'reply-row' }));
-    form.lastElementChild?.append(status, send);
+    const row = el('div', { className: 'reply-row' });
+    row.append(status, send);
+    form.append(label, ta, row);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = ta.value.trim();
@@ -511,6 +567,7 @@ function renderReader() {
     card.append(form);
   }
   panel.append(card);
+  if (hadFocus) document.getElementById(hadFocus)?.focus({ preventScroll: true });
 }
 
 /** @param {string} href @param {string} cls */

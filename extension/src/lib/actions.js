@@ -20,6 +20,7 @@
 /** @type {Record<string, ActionDef>} */
 export const ACTIONS = {
   read: { add: [], remove: ['UNREAD'], trash: false, web: 'rd', hides: true },
+  unread: { add: ['UNREAD'], remove: [], trash: false, web: 'ur', hides: false },
   archive: { add: [], remove: ['INBOX'], trash: false, web: 'rc_^i', hides: true },
   trash: { add: [], remove: [], trash: true, web: 'tr', hides: true },
   spam: { add: ['SPAM'], remove: ['INBOX'], trash: false, web: 'sp', hides: true },

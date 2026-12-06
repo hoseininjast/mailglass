@@ -26,6 +26,15 @@
     <section class="card glass" aria-labelledby="h-actions">
       <h2 id="h-actions" data-i18n="sectionActions">Mark as read and delete</h2>
       <p class="muted" data-i18n="actionsIntro">Optional.</p>
+      <div class="field check">
+        <input type="checkbox" id="open-in-popup" role="switch">
+        <label for="open-in-popup" data-i18n="openInPopupLabel">Open messages inside Pigeonhole</label>
+      </div>
+      <div class="field check">
+        <input type="checkbox" id="mark-read-on-open" role="switch">
+        <label for="mark-read-on-open" data-i18n="markReadOnOpenLabel">Mark as read when opened</label>
+      </div>
+      <p class="muted small" data-i18n="openInPopupHelp"></p>
       <div class="field">
         <label for="action-mode" data-i18n="actionModeLabel">How actions are carried out</label>
         <select id="action-mode">

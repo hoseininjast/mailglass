@@ -265,6 +265,13 @@ async function connect(email, button) {
 
 /** @param {Settings} s */
 function renderClientId(s) {
+  const openIn = /** @type {HTMLInputElement} */ ($('open-in-popup'));
+  const markRead = /** @type {HTMLInputElement} */ ($('mark-read-on-open'));
+  openIn.checked = s.openInPopup;
+  markRead.checked = s.markReadOnOpen;
+  markRead.disabled = !s.openInPopup;
+  openIn.onchange = () => save((x) => ({ ...x, openInPopup: openIn.checked }));
+  markRead.onchange = () => save((x) => ({ ...x, markReadOnOpen: markRead.checked }));
   const mode = /** @type {HTMLSelectElement} */ ($('action-mode'));
   mode.value = s.actionMode;
   mode.onchange = () => save((x) => ({ ...x, actionMode: mode.value }));

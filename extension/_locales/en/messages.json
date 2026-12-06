@@ -429,5 +429,29 @@
   },
   "replyFailed": {
     "message": "Couldn't send. Try again or reply in Gmail."
+  },
+  "openInPopupLabel": {
+    "message": "Open messages inside Pigeonhole"
+  },
+  "markReadOnOpenLabel": {
+    "message": "Mark as read when opened"
+  },
+  "openInPopupHelp": {
+    "message": "Clicking a message shows it in the popup, with \"Open in Gmail\" one click away. The full text needs the Gmail API connection; without it you see the preview Gmail provides."
+  },
+  "actionMarkUnread": {
+    "message": "Mark as unread"
+  },
+  "markedRead": {
+    "message": "Marked as read"
+  },
+  "markingRead": {
+    "message": "Marking as read…"
+  },
+  "markReadFailed": {
+    "message": "Couldn't mark as read."
+  },
+  "previewOnly": {
+    "message": "This is the preview Gmail provides. Connect this account to the Gmail API in Settings → Actions to read the full message here, or open it in Gmail."
   }
 }

@@ -282,9 +282,11 @@ const WEB_BACKOFF_MS = 6 * 60 * 60 * 1000;
  * @param {string} entryId
  * @param {string} messageId
  * @param {string} action
+ * @param {boolean} verifiable The entry is currently in the feed, so its
+ *   disappearance proves the action worked
  * @returns {Promise<boolean>}
  */
-async function tryWeb(account, entryId, messageId, action) {
+async function tryWeb(account, entryId, messageId, action, verifiable) {
   const f = fetch.bind(globalThis);
   let session = await webSession(account.index, f);
   if (!session) return false;
@@ -295,7 +297,9 @@ async function tryWeb(account, entryId, messageId, action) {
     sent = await sendWebAction(f, account.index, session, messageId, action);
   }
   if (!sent) return false;
-  if (!ACTIONS[action].hides) return true; // e.g. star: nothing to verify in the unread feed
+  // Nothing observable in the unread feed (star, unread, or an entry that
+  // already left it): only Gmail's HTTP answer is available.
+  if (!ACTIONS[action].hides || !verifiable) return true;
   for (const wait of [800, 2000]) {
     await sleep(wait);
     const r = await fetcher(account.index);
@@ -350,23 +354,26 @@ async function performAction(email, entryId, action) {
   if (!isAction(action)) return { ok: false, error: 'bad-request' };
   const settings = await loadSettings();
   const mode = settings.actionMode;
-  const { accounts, webMode } = await chrome.storage.local.get(['accounts', 'webMode']);
-  const account = (Array.isArray(accounts) ? accounts : []).find((a) => a.email === email && a.status === 'ok');
-  const entry = account?.entries.find((/** @type {{ id: string }} */ e) => e.id === entryId);
-  if (!account || !entry) return { ok: false, error: 'not-found' };
-  const messageId = apiMessageId(entry);
-  if (!messageId) return { ok: false, error: 'not-found' };
+  const { webMode } = await chrome.storage.local.get('webMode');
+  const found = await findEntry(email, entryId);
+  if (!found) return { ok: false, error: 'not-found' };
+  const { account, messageId } = found;
+  // Web-mode verification needs "the entry left the feed"; that cannot be
+  // checked for "unread" (it re-appears) or "star", so those trust the HTTP answer.
 
   const api = apiConnected(settings, email);
   const webRecentlyFailed = webMode?.ok === false && Date.now() - (webMode.at || 0) < WEB_BACKOFF_MS;
-  const useWeb = mode === 'web' || (mode === 'auto' && !(webRecentlyFailed && api));
+  // Prefer the API when it is connected and web mode either failed recently
+  // or could not be verified for this entry.
+  const useWeb = mode === 'web' || (mode === 'auto' && !(api && (webRecentlyFailed || !found.inFeed)));
   const useApi = api && (mode === 'api' || mode === 'auto');
 
   /** @type {{ ok: true, via: string } | { ok: false, error: string } | null} */
   let result = null;
   if (useWeb) {
-    const ok = await tryWeb(account, entryId, messageId, action);
-    await chrome.storage.local.set({ webMode: { ok, at: Date.now() } });
+    const ok = await tryWeb(account, entryId, messageId, action, found.inFeed);
+    // Only a verified result says something about whether web mode works.
+    if (found.inFeed && ACTIONS[action].hides) await chrome.storage.local.set({ webMode: { ok, at: Date.now() } });
     if (ok) result = { ok: true, via: 'web' };
   }
   if (!result && useApi) {
@@ -376,7 +383,8 @@ async function performAction(email, entryId, action) {
   if (!result) result = { ok: false, error: mode === 'web' ? 'web-failed' : api ? 'error' : 'needs-connect' };
   if (!result.ok) return result;
 
-  if (ACTIONS[action].hides) await hideLocally(settings, email, entryId);
+  if (ACTIONS[action].hides) await hideLocally(settings, email, found.entry, found.account.index);
+  else if (action === 'unread') await unhideLocally(email, entryId);
   return result;
 }
 
@@ -385,9 +393,12 @@ async function performAction(email, entryId, action) {
  * until the feed catches up).
  * @param {Settings} settings
  * @param {string} email
- * @param {string} entryId
+ * @param {{ id: string }} entry
+ * @param {number} index
  */
-async function hideLocally(settings, email, entryId) {
+async function hideLocally(settings, email, entry, index) {
+  const entryId = entry.id;
+  await rememberActed(email, entry, index);
   // Do not race a poll that is writing the same keys.
   if (inflight) await inflight.catch(() => {});
   const { hidden: h } = await chrome.storage.session.get('hidden');
@@ -398,6 +409,44 @@ async function hideLocally(settings, email, entryId) {
   const next = applyHidden(Array.isArray(latest) ? latest : [], hidden, Date.now()).accounts;
   await chrome.storage.local.set({ accounts: next });
   await updateBadge(next, settings, meta?.lastError || '');
+}
+
+/** Acted-on entries stay findable (reader open, a second action) this long. */
+const ACTED_TTL_MS = 30 * 60 * 1000;
+const MAX_ACTED = 60;
+
+/**
+ * Keep a copy of an entry that just left the unread list, so the reader and
+ * follow-up actions (archive after auto mark-as-read, "mark as unread") can
+ * still find it. Memory only.
+ * @param {string} email
+ * @param {{ id: string }} entry
+ * @param {number} index
+ */
+async function rememberActed(email, entry, index) {
+  const { acted: a } = await chrome.storage.session.get('acted');
+  const now = Date.now();
+  /** @type {Record<string, { email: string, index: number, entry: any, at: number }>} */
+  const acted = {};
+  for (const [k, v] of Object.entries(a && typeof a === 'object' ? a : {})) if (now - v.at < ACTED_TTL_MS) acted[k] = v;
+  acted[`${email}\n${entry.id}`] = { email, index, entry, at: now };
+  const keys = Object.keys(acted);
+  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_ACTED))) delete acted[k];
+  await chrome.storage.session.set({ acted });
+}
+
+/**
+ * "Mark as unread": stop hiding the entry and re-check so it comes back.
+ * @param {string} email
+ * @param {string} entryId
+ */
+async function unhideLocally(email, entryId) {
+  const { hidden: h } = await chrome.storage.session.get('hidden');
+  if (h?.[email]) {
+    delete h[email][entryId];
+    await chrome.storage.session.set({ hidden: h });
+  }
+  poll();
 }
 
 /**
@@ -435,9 +484,21 @@ async function withApi(settings, email, fn) {
 async function findEntry(email, entryId) {
   const { accounts } = await chrome.storage.local.get('accounts');
   const account = (Array.isArray(accounts) ? accounts : []).find((a) => a.email === email && a.status === 'ok');
-  const entry = account?.entries.find((/** @type {{ id: string }} */ e) => e.id === entryId);
+  let entry = account?.entries.find((/** @type {{ id: string }} */ e) => e.id === entryId);
+  let index = account?.index;
+  const inFeed = !!entry;
+  if (!entry) {
+    // Recently acted on (e.g. auto-marked read when opened in the popup).
+    const { acted } = await chrome.storage.session.get('acted');
+    const hit = acted?.[`${email}\n${entryId}`];
+    if (hit && Date.now() - hit.at < ACTED_TTL_MS) {
+      entry = hit.entry;
+      index = hit.index;
+    }
+  }
   const messageId = entry ? apiMessageId(entry) : '';
-  return account && entry && messageId ? { account, entry, messageId } : null;
+  if (!entry || !messageId || typeof index !== 'number') return null;
+  return { account: { email, index }, entry, messageId, inFeed };
 }
 
 const MAX_REPLY_CHARS = 20_000;
