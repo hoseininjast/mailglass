@@ -209,6 +209,33 @@ async function notify(plans, accounts, settings) {
   await chrome.storage.session.set({ notifs: map });
 }
 
+/**
+ * Sending runs here, so it finishes even if the popup closes meanwhile.
+ * On success drop the saved draft (if it is still the one sent); with no
+ * popup or side panel open to show the result, show it as a notification.
+ * @param {{ ok: boolean, error?: string }} r
+ * @param {{ email: string, to: string, subject: string, text: string }} msg
+ */
+async function afterSend(r, msg) {
+  if (r.ok) {
+    const { draft } = await chrome.storage.session.get('draft');
+    if (draft && draft.to === msg.to && draft.subject === msg.subject && draft.text === msg.text) {
+      await chrome.storage.session.remove('draft');
+    }
+  }
+  const open = await chrome.runtime.getContexts({ contextTypes: ['POPUP', 'SIDE_PANEL'] }).catch(() => []);
+  if (open.length) return;
+  const [settings, { accounts }] = await Promise.all([loadSettings(), chrome.storage.local.get('accounts')]);
+  const list = Array.isArray(accounts) ? accounts : [];
+  await chrome.notifications.create(`sent-${crypto.randomUUID()}`, {
+    type: 'basic',
+    iconUrl: ICON,
+    title: r.ok ? t('messageSent', [accountName(list, settings, msg.email)]) : t('sendFailed'),
+    message: msg.subject || t('noSubject'),
+    priority: 0,
+  });
+}
+
 chrome.notifications.onClicked.addListener(async (id) => {
   const { notifs } = await chrome.storage.session.get('notifs');
   const target = notifs?.[id];
@@ -606,7 +633,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         to: t.addresses, cc: c.addresses, bcc: b.addresses, subject, text,
       }));
       return r.ok ? { ok: true } : r;
-    })().then(sendResponse, () => sendResponse({ ok: false, error: 'error' }));
+    })()
+      .catch(() => ({ ok: false, error: 'error' }))
+      .then(async (r) => {
+        await afterSend(r, msg).catch(() => {});
+        sendResponse(r);
+      });
     return true;
   }
   if (msg.type === 'markAllRead') {

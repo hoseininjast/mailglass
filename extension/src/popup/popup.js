@@ -5,6 +5,7 @@ import { parseAddressList, MAX_SUBJECT_CHARS, MAX_BODY_CHARS_OUT } from '../lib/
 import { formatMessageTime, formatFullTime, formatCount } from '../lib/format.js';
 import { loadSettings, updateSettings, startOfTomorrow, isEnabled, accountDisplayName } from '../lib/settings.js';
 import { openInGmail } from '../lib/tabs.js';
+import { queryTerms, entryMatches } from '../lib/search.js';
 
 /** @typedef {import('../lib/poll.js').AccountState} AccountState */
 /** @typedef {import('../lib/settings.js').Settings} Settings */
@@ -28,8 +29,8 @@ function closeUi() {
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
-/** @type {{ accounts: AccountState[], settings: Settings | null, meta: { lastPoll?: number, lastError?: string }, selected: string, reader: Reader | null, compose: boolean }} */
-const view = { accounts: [], settings: null, meta: {}, selected: ALL, reader: null, compose: false };
+/** @type {{ accounts: AccountState[], settings: Settings | null, meta: { lastPoll?: number, lastError?: string }, selected: string, reader: Reader | null, compose: boolean, query: string }} */
+const view = { accounts: [], settings: null, meta: {}, selected: ALL, reader: null, compose: false, query: '' };
 
 async function load() {
   const [{ accounts, meta, ui }, settings] = await Promise.all([
@@ -203,6 +204,11 @@ function renderPanel(accounts) {
   }
   items.sort((x, y) => (Date.parse(y.entry.modified) || 0) - (Date.parse(x.entry.modified) || 0));
 
+  if (view.query) {
+    renderResults(panel, items, single);
+    return;
+  }
+
   const card = el('section', { className: 'list-card glass' });
   const head = el('h2', { className: 'group-head' });
   if (single) {
@@ -233,6 +239,45 @@ function renderPanel(accounts) {
   if (unread > items.length) {
     card.append(el('p', { className: 'more', text: t('moreInGmail', [formatCount(unread - items.length, locale)]) }));
   }
+}
+
+/**
+ * Search results: the unread messages already loaded that match the query,
+ * plus a way to run the same search over all mail in Gmail.
+ * @param {HTMLElement} panel
+ * @param {{ entry: AtomEntry, account: AccountState }[]} items
+ * @param {AccountState | null} single
+ */
+function renderResults(panel, items, single) {
+  const terms = queryTerms(view.query);
+  const hits = items.filter(({ entry }) => entryMatches(entry, terms));
+  const card = el('section', { className: 'list-card glass results', attrs: { 'aria-live': 'polite' } });
+  const head = el('h2', { className: 'group-head' });
+  head.append(
+    el('span', { className: 'results-title', text: t('searchResultsFor', [view.query]), attrs: { dir: 'auto' } }),
+    el('span', { className: 'count', text: t('searchMatches', [formatCount(hits.length, locale)]) }),
+  );
+  const clear = el('button', { className: 'link-btn mark-all', text: t('searchClear'), attrs: { type: 'button', id: 'search-clear' } });
+  clear.addEventListener('click', () => clearSearch(true));
+  head.append(clear);
+  card.append(head);
+
+  if (hits.length) {
+    const list = el('ul', { className: 'list' });
+    const now = Date.now();
+    for (const { entry, account } of hits) list.append(messageRow(entry, account, now, !single));
+    card.append(list);
+  } else {
+    card.append(el('p', { className: 'state', text: t('searchNoUnread') }));
+  }
+
+  const more = el('div', { className: 'search-all' });
+  const go = el('button', { className: 'btn', attrs: { type: 'button', id: 'search-gmail' } });
+  go.append(svgIcon('#i-search', 'icon icon-sm'), el('span', { text: t('searchAllInGmail') }), svgIcon('#i-open', 'icon icon-sm'));
+  go.addEventListener('click', () => searchInGmail(view.query));
+  more.append(go);
+  card.append(more);
+  panel.append(card);
 }
 
 /**
@@ -674,16 +719,56 @@ function targetAccount() {
   return accounts.find((a) => a.email === (view.reader?.email || view.selected)) || accounts.find((a) => a.status === 'ok');
 }
 
-$('search').addEventListener('submit', async (e) => {
+const searchBox = /** @type {HTMLInputElement} */ ($('search-q'));
+
+/** Enter searches the unread messages here; results offer "search all mail in Gmail". */
+$('search').addEventListener('submit', (e) => {
   e.preventDefault();
-  const q = /** @type {HTMLInputElement} */ ($('search-q')).value.trim();
-  if (!q) return;
-  const index = targetAccount()?.index ?? 0;
-  await openInGmail(`https://mail.google.com/mail/u/${index}/#search/${encodeURIComponent(q)}`, index);
-  closeUi();
+  const q = searchBox.value.trim().slice(0, 500);
+  if (!q) {
+    clearSearch(false);
+    return;
+  }
+  view.query = q;
+  view.reader = null;
+  if (view.compose) {
+    view.compose = false;
+    $('panel').replaceChildren();
+  }
+  render();
 });
 
-$('compose').addEventListener('click', () => openCompose());
+searchBox.addEventListener('input', () => {
+  if (!searchBox.value.trim() && view.query) clearSearch(false);
+});
+
+searchBox.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && view.query) {
+    e.preventDefault();
+    e.stopPropagation();
+    clearSearch(false);
+  }
+});
+
+/** @param {boolean} focusList Move focus back to the list (from the Clear button) */
+function clearSearch(focusList) {
+  searchBox.value = '';
+  if (!view.query) return;
+  view.query = '';
+  render();
+  if (focusList) $('panel').focus();
+}
+
+/** Same search over all mail, in Gmail. @param {string} q */
+async function searchInGmail(q) {
+  const index = targetAccount()?.index ?? 0;
+  await openInGmail(`${GMAIL_ORIGIN}/mail/u/${index}/#search/${encodeURIComponent(q)}`, index);
+  closeUi();
+}
+
+$('compose').addEventListener('click', () => {
+  if (!sending) openCompose();
+});
 
 // ------------------------------------------------------------------ compose
 
@@ -853,26 +938,91 @@ function renderCompose() {
       closeUi();
       return;
     }
-    send.disabled = true;
-    status.textContent = t('sending');
-    const res = await chrome.runtime.sendMessage({
-      type: 'send', email: acct.email, to: draft.to, cc: draft.cc, bcc: draft.bcc, subject: draft.subject, text: draft.text,
-    }).catch(() => ({ ok: false }));
-    send.disabled = false;
-    if (res?.ok) {
-      await closeCompose(true);
-      const banner = $('banner');
-      banner.className = 'banner glass info';
-      banner.textContent = t('messageSent', [name(acct.email)]);
-      banner.hidden = false;
-      return;
-    }
-    status.classList.add('bad');
-    status.textContent = apiErrorText(res, acct.email, 'sendFailed');
+    sendInBackground(acct, form, send);
   });
 
   panel.append(form);
   updateComposeMode();
+}
+
+/** True while a message is on its way; the composer stays closed meanwhile. */
+let sending = false;
+
+/**
+ * Shrink the composer away and send in the background. The compose button
+ * in the footer spins while sending, flashes green when done, then returns
+ * to normal. On failure the composer comes back with the draft and the reason.
+ * @param {AccountState} acct
+ * @param {HTMLElement} form
+ * @param {HTMLButtonElement} send
+ */
+async function sendInBackground(acct, form, send) {
+  if (sending) return;
+  sending = true;
+  const sent = { ...draft };
+  clearTimeout(draftTimer);
+  await chrome.storage.session.set({ draft: sent });
+  send.disabled = true;
+  send.classList.add('busy');
+  send.setAttribute('aria-busy', 'true');
+  setComposeButton('busy');
+  form.classList.add('shrinking');
+  const request = chrome.runtime.sendMessage({
+    type: 'send', email: acct.email, to: sent.to, cc: sent.cc, bcc: sent.bcc, subject: sent.subject, text: sent.text,
+  }).catch(() => ({ ok: false, error: 'error' }));
+  await animationDone(form, 260);
+  if (view.compose) {
+    view.compose = false;
+    $('panel').replaceChildren();
+    render();
+  }
+  const res = await request;
+  sending = false;
+  if (res?.ok) {
+    draft = { from: sent.from, to: '', cc: '', bcc: '', subject: '', text: '', showCc: false };
+    const { draft: saved } = await chrome.storage.session.get('draft');
+    if (saved && saved.to === sent.to && saved.subject === sent.subject && saved.text === sent.text) await chrome.storage.session.remove('draft');
+    setComposeButton('done');
+    announce(t('messageSent', [name(acct.email)]));
+    setTimeout(() => setComposeButton(''), 1800);
+    return;
+  }
+  setComposeButton('');
+  await openCompose();
+  const status = document.getElementById('compose-status');
+  if (status) {
+    status.classList.add('bad');
+    status.textContent = apiErrorText(res, acct.email, 'sendFailed');
+  }
+}
+
+/** Resolve when the element's CSS animation ends (or after `ms`, e.g. reduced motion). @param {HTMLElement} node @param {number} ms */
+function animationDone(node, ms) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    node.addEventListener('animationend', () => {
+      clearTimeout(timer);
+      resolve(undefined);
+    }, { once: true });
+  });
+}
+
+/** @param {'' | 'busy' | 'done'} state */
+function setComposeButton(state) {
+  const b = $('compose');
+  b.dataset.state = state;
+  b.setAttribute('aria-busy', String(state === 'busy'));
+  const label = state === 'busy' ? t('sending') : state === 'done' ? t('sentShort') : t('compose');
+  b.setAttribute('aria-label', label);
+  b.title = label;
+}
+
+/** Polite screen-reader + visual note in the banner. @param {string} text */
+function announce(text) {
+  const banner = $('banner');
+  banner.className = 'banner glass info';
+  banner.textContent = text;
+  banner.hidden = false;
 }
 
 /** Send through the API when the From account is connected, else hand off to Gmail. */
@@ -893,6 +1043,9 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === 'Escape' && view.reader) {
     e.preventDefault();
     closeReader();
+  } else if (e.key === 'Escape' && view.query) {
+    e.preventDefault();
+    clearSearch(true);
   }
 });
 

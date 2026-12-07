@@ -383,10 +383,10 @@
     "message": "Automatic falls back to the Gmail API only for accounts you connected below."
   },
   "searchLabel": {
-    "message": "Search Gmail"
+    "message": "Search unread mail"
   },
   "searchPlaceholder": {
-    "message": "Search mail"
+    "message": "Search unread, press Enter"
   },
   "compose": {
     "message": "Compose"
@@ -582,5 +582,23 @@
   },
   "errApiDisabled": {
     "message": "The Gmail API is not enabled in your Google Cloud project. Enable it (README → Gmail API setup, step 2) and try again."
+  },
+  "searchResultsFor": {
+    "message": "Results for “$1”"
+  },
+  "searchMatches": {
+    "message": "$1 found"
+  },
+  "searchClear": {
+    "message": "Clear"
+  },
+  "searchNoUnread": {
+    "message": "No unread message matches. Older or read mail is only in Gmail."
+  },
+  "searchAllInGmail": {
+    "message": "Search all mail in Gmail"
+  },
+  "sentShort": {
+    "message": "Sent"
   }
 }

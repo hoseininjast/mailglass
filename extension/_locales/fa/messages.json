@@ -381,10 +381,10 @@
     "message": "حالت خودکار فقط برای حساب‌هایی که پایین‌تر وصل کرده‌اید سراغ Gmail API می‌رود."
   },
   "searchLabel": {
-    "message": "جست‌وجو در Gmail"
+    "message": "جست‌وجو در ایمیل‌های خوانده‌نشده"
   },
   "searchPlaceholder": {
-    "message": "جست‌وجوی ایمیل"
+    "message": "جست‌وجو در خوانده‌نشده‌ها، Enter بزنید"
   },
   "compose": {
     "message": "نوشتن ایمیل"
@@ -580,5 +580,23 @@
   },
   "errApiDisabled": {
     "message": "Gmail API در پروژه‌ی Google Cloud شما فعال نیست. آن را فعال کنید (README، راه‌اندازی Gmail API، مرحله‌ی ۲) و دوباره امتحان کنید."
+  },
+  "searchResultsFor": {
+    "message": "نتایج «$1»"
+  },
+  "searchMatches": {
+    "message": "$1 مورد"
+  },
+  "searchClear": {
+    "message": "پاک کردن"
+  },
+  "searchNoUnread": {
+    "message": "ایمیل خوانده‌نشده‌ای پیدا نشد. ایمیل‌های قدیمی‌تر یا خوانده‌شده فقط در Gmail هستند."
+  },
+  "searchAllInGmail": {
+    "message": "جست‌وجو در همه‌ی ایمیل‌ها در Gmail"
+  },
+  "sentShort": {
+    "message": "ارسال شد"
   }
 }

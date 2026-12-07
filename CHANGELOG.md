@@ -14,6 +14,19 @@ All notable changes to this project are documented here. The format follows
   it, "Continue in Gmail" opens Gmail's composer prefilled. Recipients are
   validated, only bare addresses reach the headers (tested against header
   injection), max 50 recipients.
+- Sending happens in the background: the composer shrinks away, the
+  compose button spins while the message is on its way, flashes green when
+  it is sent and returns to normal. If sending fails, the composer comes
+  back with the draft and Google's reason. With the popup closed, the result
+  shows as a notification.
+- Search now looks through your unread messages right in the popup (press
+  Enter); results and the "nothing found" view both offer "Search all mail
+  in Gmail". Case-, accent- and Persian/Arabic-letter-insensitive.
+
+### Fixed
+
+- Error messages for failed Gmail API calls now include Google's reason.
+- The "Message sent" confirmation is no longer shown in the error color.
 
 ## [1.1.0] - 2026-12-08
 
