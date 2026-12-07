@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Write new mail inside the extension (popup and side panel): From any
+  signed-in account, To / Cc / Bcc, subject and text, with an automatically
+  kept draft (session memory only). Sends through the Gmail API; without
+  it, "Continue in Gmail" opens Gmail's composer prefilled. Recipients are
+  validated, only bare addresses reach the headers (tested against header
+  injection), max 50 recipients.
+
 ## [1.1.0] - 2026-12-08
 
 ### Added
