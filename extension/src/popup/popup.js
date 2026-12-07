@@ -1,6 +1,7 @@
 // @ts-check
 import { localize, initTheme, t, el, errorText, locale } from '../shared/page.js';
 import { messageUrl, inboxUrl, GMAIL_ORIGIN } from '../lib/accounts.js';
+import { parseAddressList, MAX_SUBJECT_CHARS, MAX_BODY_CHARS_OUT } from '../lib/gmailapi.js';
 import { formatMessageTime, formatFullTime, formatCount } from '../lib/format.js';
 import { loadSettings, updateSettings, startOfTomorrow, isEnabled, accountDisplayName } from '../lib/settings.js';
 import { openInGmail } from '../lib/tabs.js';
@@ -27,8 +28,8 @@ function closeUi() {
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
-/** @type {{ accounts: AccountState[], settings: Settings | null, meta: { lastPoll?: number, lastError?: string }, selected: string, reader: Reader | null }} */
-const view = { accounts: [], settings: null, meta: {}, selected: ALL, reader: null };
+/** @type {{ accounts: AccountState[], settings: Settings | null, meta: { lastPoll?: number, lastError?: string }, selected: string, reader: Reader | null, compose: boolean }} */
+const view = { accounts: [], settings: null, meta: {}, selected: ALL, reader: null, compose: false };
 
 async function load() {
   const [{ accounts, meta, ui }, settings] = await Promise.all([
@@ -69,8 +70,9 @@ function render() {
   renderDnd();
   renderTabs(accounts);
   renderBanner(accounts);
-  $('tabs-wrap').hidden = $('tabs-wrap').hidden || !!view.reader;
-  if (view.reader) renderReader();
+  $('tabs-wrap').hidden = $('tabs-wrap').hidden || !!view.reader || view.compose;
+  if (view.compose) renderCompose();
+  else if (view.reader) renderReader();
   else renderPanel(accounts);
   renderUpdated();
   if (focusedId && document.activeElement === document.body) document.getElementById(focusedId)?.focus({ preventScroll: true });
@@ -663,14 +665,216 @@ $('search').addEventListener('submit', async (e) => {
   closeUi();
 });
 
-$('compose').addEventListener('click', async () => {
-  const index = targetAccount()?.index ?? 0;
-  await openInGmail(`https://mail.google.com/mail/u/${index}/?view=cm&fs=1&tf=1`, index);
-  closeUi();
-});
+$('compose').addEventListener('click', () => openCompose());
+
+// ------------------------------------------------------------------ compose
+
+/**
+ * @typedef {{ from: string, to: string, cc: string, bcc: string, subject: string, text: string, showCc: boolean }} Draft
+ */
+
+/** @type {Draft} */
+let draft = { from: '', to: '', cc: '', bcc: '', subject: '', text: '', showCc: false };
+let draftTimer = 0;
+
+async function openCompose() {
+  const { draft: saved } = await chrome.storage.session.get('draft');
+  if (saved && typeof saved === 'object') draft = { ...draft, ...saved };
+  const ok = visibleAccounts().filter((a) => a.status === 'ok');
+  if (!ok.some((a) => a.email === draft.from)) draft.from = (targetAccount() || ok[0])?.email || '';
+  view.reader = null;
+  view.compose = true;
+  render();
+  document.getElementById(draft.to ? 'compose-text' : 'compose-to')?.focus();
+}
+
+/** Close the composer; the draft stays saved unless `discard`. @param {boolean} [discard] */
+async function closeCompose(discard = false) {
+  if (discard) {
+    draft = { from: draft.from, to: '', cc: '', bcc: '', subject: '', text: '', showCc: false };
+    await chrome.storage.session.remove('draft');
+  }
+  view.compose = false;
+  $('panel').replaceChildren();
+  render();
+  $('panel').focus();
+}
+
+/** Drafts live in session storage (memory, this browser session only). */
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => chrome.storage.session.set({ draft }), 300);
+}
+
+/** Gmail's own compose page, prefilled (works without the Gmail API). @param {number} index */
+function gmailComposeUrl(index) {
+  const u = new URL(`${GMAIL_ORIGIN}/mail/u/${index}/`);
+  u.searchParams.set('view', 'cm');
+  u.searchParams.set('fs', '1');
+  u.searchParams.set('tf', '1');
+  if (draft.to) u.searchParams.set('to', draft.to);
+  if (draft.cc) u.searchParams.set('cc', draft.cc);
+  if (draft.bcc) u.searchParams.set('bcc', draft.bcc);
+  if (draft.subject) u.searchParams.set('su', draft.subject);
+  if (draft.text) u.searchParams.set('body', draft.text.slice(0, 8000));
+  return u.toString();
+}
+
+function renderCompose() {
+  const panel = $('panel');
+  // Built once; background refreshes must not wipe what is being typed.
+  if (document.getElementById('compose-form')) {
+    updateComposeMode();
+    return;
+  }
+  panel.replaceChildren();
+  const accounts = visibleAccounts().filter((a) => a.status === 'ok');
+  const form = el('form', { className: 'compose glass', attrs: { id: 'compose-form', novalidate: '' } });
+
+  const top = el('div', { className: 'reader-top' });
+  const back = el('button', { className: 'icon-btn', attrs: { type: 'button', 'aria-label': t('back'), title: t('back') } });
+  back.append(svgIcon('#i-back', 'icon icon-flip'));
+  back.addEventListener('click', () => closeCompose());
+  const title = el('h2', { className: 'compose-title', text: t('newMessage') });
+  const inGmail = el('button', { className: 'link-btn', attrs: { type: 'button', id: 'compose-in-gmail' } });
+  inGmail.append(el('span', { text: t('continueInGmail') }), svgIcon('#i-open', 'icon icon-sm'));
+  inGmail.addEventListener('click', async () => {
+    const acct = accounts.find((a) => a.email === draft.from);
+    const index = acct?.index ?? 0;
+    await openInGmail(gmailComposeUrl(index), index);
+    closeUi();
+  });
+  top.append(back, title, inGmail);
+  form.append(top);
+
+  /** @param {string} id @param {string} labelKey @param {HTMLElement} control */
+  const row = (id, labelKey, control) => {
+    const r = el('div', { className: 'compose-row', attrs: { id: `${id}-row` } });
+    r.append(el('label', { text: t(labelKey), attrs: { for: id } }), control);
+    return r;
+  };
+
+  const from = el('select', { attrs: { id: 'compose-from' } });
+  for (const a of accounts) {
+    const o = el('option', { text: a.email, attrs: { value: a.email } });
+    from.append(o);
+  }
+  from.value = draft.from;
+  from.addEventListener('change', () => {
+    draft.from = from.value;
+    saveDraft();
+    updateComposeMode();
+  });
+  form.append(row('compose-from', 'composeFrom', from));
+
+  /** @param {keyof Draft} key @param {string} id @param {string} type */
+  const input = (key, id, type = 'text') => {
+    const i = el('input', { attrs: { id, type, dir: 'auto', autocomplete: 'off', spellcheck: key === 'subject' ? 'true' : 'false' } });
+    i.value = String(draft[key] || '');
+    i.addEventListener('input', () => {
+      // @ts-ignore string fields only
+      draft[key] = i.value;
+      saveDraft();
+    });
+    return i;
+  };
+  const toRow = row('compose-to', 'composeTo', input('to', 'compose-to'));
+  const ccToggle = el('button', { className: 'link-btn cc-toggle', text: t('composeCcBcc'), attrs: { type: 'button', 'aria-expanded': String(draft.showCc) } });
+  ccToggle.addEventListener('click', () => {
+    draft.showCc = !draft.showCc;
+    saveDraft();
+    $('compose-cc-row').hidden = !draft.showCc;
+    $('compose-bcc-row').hidden = !draft.showCc;
+    ccToggle.setAttribute('aria-expanded', String(draft.showCc));
+    if (draft.showCc) $('compose-cc').focus();
+  });
+  toRow.append(ccToggle);
+  form.append(toRow);
+  const ccRow = row('compose-cc', 'composeCc', input('cc', 'compose-cc'));
+  const bccRow = row('compose-bcc', 'composeBcc', input('bcc', 'compose-bcc'));
+  ccRow.hidden = bccRow.hidden = !draft.showCc;
+  form.append(ccRow, bccRow);
+  const subj = input('subject', 'compose-subject');
+  subj.maxLength = MAX_SUBJECT_CHARS;
+  form.append(row('compose-subject', 'composeSubject', subj));
+
+  const text = el('textarea', { attrs: { id: 'compose-text', dir: 'auto', maxlength: String(MAX_BODY_CHARS_OUT), 'aria-label': t('composeBody'), placeholder: t('composeBody') } });
+  text.value = draft.text;
+  text.addEventListener('input', () => {
+    draft.text = text.value;
+    saveDraft();
+  });
+  form.append(text);
+
+  const note = el('p', { className: 'compose-note', attrs: { id: 'compose-note' } });
+  const status = el('p', { className: 'reply-status', attrs: { id: 'compose-status', role: 'status' } });
+  const discard = el('button', { className: 'link-btn', text: t('discard'), attrs: { type: 'button' } });
+  discard.addEventListener('click', () => closeCompose(true));
+  const send = el('button', { className: 'btn btn-primary', attrs: { type: 'submit', id: 'compose-send' } });
+  const actions = el('div', { className: 'reply-row' });
+  const left = el('div', { className: 'compose-left' });
+  left.append(discard, status);
+  actions.append(left, send);
+  form.append(note, actions);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const acct = accounts.find((a) => a.email === draft.from);
+    if (!acct) return;
+    // Client-side check for a clear message; the worker validates again.
+    const bad = [draft.to, draft.cc, draft.bcc].flatMap((v) => parseAddressList(v).invalid);
+    const any = [draft.to, draft.cc, draft.bcc].some((v) => parseAddressList(v).addresses.length);
+    if (bad.length || !any) {
+      status.textContent = bad.length ? t('composeInvalid', [bad.join(', ')]) : t('composeNoRecipient');
+      status.classList.add('bad');
+      return;
+    }
+    status.classList.remove('bad');
+    if (!apiConnected(acct.email)) {
+      await openInGmail(gmailComposeUrl(acct.index), acct.index);
+      closeUi();
+      return;
+    }
+    send.disabled = true;
+    status.textContent = t('sending');
+    const res = await chrome.runtime.sendMessage({
+      type: 'send', email: acct.email, to: draft.to, cc: draft.cc, bcc: draft.bcc, subject: draft.subject, text: draft.text,
+    }).catch(() => ({ ok: false }));
+    send.disabled = false;
+    if (res?.ok) {
+      await closeCompose(true);
+      const banner = $('banner');
+      banner.className = 'banner glass info';
+      banner.textContent = t('messageSent', [name(acct.email)]);
+      banner.hidden = false;
+      return;
+    }
+    status.classList.add('bad');
+    status.textContent = res?.error === 'reconnect' ? t('actionErrReconnect', [name(acct.email)])
+      : res?.error === 'invalid-address' ? t('composeInvalid', [''])
+        : t('sendFailed');
+  });
+
+  panel.append(form);
+  updateComposeMode();
+}
+
+/** Send through the API when the From account is connected, else hand off to Gmail. */
+function updateComposeMode() {
+  const send = document.getElementById('compose-send');
+  const note = document.getElementById('compose-note');
+  if (!send || !note) return;
+  const api = apiConnected(draft.from);
+  send.textContent = api ? t('send') : t('continueInGmail');
+  note.textContent = api ? '' : t('composeNeedsApi');
+  note.hidden = api;
+}
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && view.reader) {
+  if (e.key === 'Escape' && view.compose) {
+    e.preventDefault();
+    closeCompose();
+  } else if (e.key === 'Escape' && view.reader) {
     e.preventDefault();
     closeReader();
   }

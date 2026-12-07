@@ -529,5 +529,50 @@
   },
   "openAsPanel": {
     "message": "پنل کناری (کنار صفحه باز می‌ماند)"
+  },
+  "newMessage": {
+    "message": "پیام جدید"
+  },
+  "continueInGmail": {
+    "message": "ادامه در Gmail"
+  },
+  "composeFrom": {
+    "message": "از"
+  },
+  "composeTo": {
+    "message": "به"
+  },
+  "composeCc": {
+    "message": "رونوشت"
+  },
+  "composeBcc": {
+    "message": "رونوشت مخفی"
+  },
+  "composeCcBcc": {
+    "message": "رونوشت"
+  },
+  "composeSubject": {
+    "message": "موضوع"
+  },
+  "composeBody": {
+    "message": "پیامتان را بنویسید…"
+  },
+  "discard": {
+    "message": "دور انداختن"
+  },
+  "composeInvalid": {
+    "message": "این آدرس‌ها را بررسی کنید: $1"
+  },
+  "composeNoRecipient": {
+    "message": "حداقل یک گیرنده وارد کنید."
+  },
+  "composeNeedsApi": {
+    "message": "ارسال از همین‌جا نیاز دارد این حساب به Gmail API وصل باشد (تنظیمات، بخش عملیات). می‌توانید همین‌جا بنویسید؛ «ادامه در Gmail» صفحه‌ی Gmail را با همه‌ی متن‌ها باز می‌کند."
+  },
+  "messageSent": {
+    "message": "پیام از $1 ارسال شد."
+  },
+  "sendFailed": {
+    "message": "ارسال نشد. پیش‌نویس حفظ شده؛ دوباره امتحان کنید یا در Gmail ادامه دهید."
   }
 }

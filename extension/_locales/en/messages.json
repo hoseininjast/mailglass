@@ -531,5 +531,50 @@
   },
   "openAsPanel": {
     "message": "Side panel (stays open beside the page)"
+  },
+  "newMessage": {
+    "message": "New message"
+  },
+  "continueInGmail": {
+    "message": "Continue in Gmail"
+  },
+  "composeFrom": {
+    "message": "From"
+  },
+  "composeTo": {
+    "message": "To"
+  },
+  "composeCc": {
+    "message": "Cc"
+  },
+  "composeBcc": {
+    "message": "Bcc"
+  },
+  "composeCcBcc": {
+    "message": "Cc/Bcc"
+  },
+  "composeSubject": {
+    "message": "Subject"
+  },
+  "composeBody": {
+    "message": "Write your message…"
+  },
+  "discard": {
+    "message": "Discard"
+  },
+  "composeInvalid": {
+    "message": "Check these addresses: $1"
+  },
+  "composeNoRecipient": {
+    "message": "Add at least one recipient."
+  },
+  "composeNeedsApi": {
+    "message": "Sending from here needs this account connected to the Gmail API (Settings → Actions). You can still write here; \"Continue in Gmail\" opens Gmail with everything filled in."
+  },
+  "messageSent": {
+    "message": "Message sent from $1."
+  },
+  "sendFailed": {
+    "message": "Couldn't send. Your draft is kept; try again or continue in Gmail."
   }
 }

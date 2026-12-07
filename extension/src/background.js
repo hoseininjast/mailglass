@@ -22,7 +22,7 @@ import { discoverAccounts, createNetworkFetcher, messageUrl, inboxUrl } from './
 import { planNotifications, badgeText } from './lib/detect.js';
 import { mergeDiscovery, collectFresh, totalUnread, overallStatus, applyHidden, HIDE_MS } from './lib/poll.js';
 import { getToken, forgetToken } from './lib/gauth.js';
-import { apiMessageId, applyAction, profileEmail, getMessage, sendReply, markAllInboxRead, GmailApiError } from './lib/gmailapi.js';
+import { apiMessageId, applyAction, profileEmail, getMessage, sendReply, markAllInboxRead, sendNewMessage, parseAddressList, MAX_SUBJECT_CHARS, MAX_BODY_CHARS_OUT, GmailApiError } from './lib/gmailapi.js';
 import { ACTIONS, isAction } from './lib/actions.js';
 import { webSession, sendWebAction } from './lib/gmailweb.js';
 import { loadSettings, normalizeSettings, withAccountDefaults, isDndActive, isEnabled, accountDisplayName } from './lib/settings.js';
@@ -585,6 +585,28 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return false;
     }
     performAction(email, entryId, action).then(sendResponse, () => sendResponse({ ok: false, error: 'error' }));
+    return true;
+  }
+  if (msg.type === 'send') {
+    const { email, to, cc, bcc, subject, text } = msg;
+    const fields = [email, to, cc, bcc, subject, text];
+    if (fields.some((f) => typeof f !== 'string') || subject.length > MAX_SUBJECT_CHARS || text.length > MAX_BODY_CHARS_OUT) {
+      sendResponse({ ok: false, error: 'bad-request' });
+      return false;
+    }
+    (async () => {
+      const [t, c, b] = [parseAddressList(to), parseAddressList(cc), parseAddressList(bcc)];
+      if (t.invalid.length || c.invalid.length || b.invalid.length) return { ok: false, error: 'invalid-address' };
+      if (!t.addresses.length && !c.addresses.length && !b.addresses.length) return { ok: false, error: 'no-recipient' };
+      // Only accounts that are actually signed in and known to us can send.
+      const { accounts } = await chrome.storage.local.get('accounts');
+      if (!(Array.isArray(accounts) ? accounts : []).some((a) => a.email === email && a.status === 'ok')) return { ok: false, error: 'not-found' };
+      const settings = await loadSettings();
+      const r = await withApi(settings, email, (token) => sendNewMessage(fetch.bind(globalThis), token, {
+        to: t.addresses, cc: c.addresses, bcc: b.addresses, subject, text,
+      }));
+      return r.ok ? { ok: true } : r;
+    })().then(sendResponse, () => sendResponse({ ok: false, error: 'error' }));
     return true;
   }
   if (msg.type === 'markAllRead') {

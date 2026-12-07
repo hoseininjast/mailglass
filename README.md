@@ -41,7 +41,10 @@ stays free.
   <tr>
     <td align="center"><img src="docs/screenshots/popup-light.png" width="300" alt="Popup, light theme"><br><sub>Popup</sub></td>
     <td align="center"><img src="docs/screenshots/popup-reader.png" width="300" alt="Reading a message inside the popup"><br><sub>Read inside the extension</sub></td>
-    <td align="center"><img src="docs/screenshots/side-panel.png" width="260" alt="Side panel mode"><br><sub>Side panel</sub></td>
+    <td align="center"><img src="docs/screenshots/compose.png" width="300" alt="Writing a new message inside the extension"><br><sub>Write new mail</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3"><img src="docs/screenshots/side-panel.png" width="260" alt="Side panel mode"><br><sub>Side panel</sub></td>
   </tr>
 </table>
 
@@ -94,7 +97,11 @@ stays free.
 - **Mark all as read** for an account (with a confirm click).
 - With the optional Gmail API connection: **full message text** and
   **quick reply** inside the popup.
-- **Search** Gmail and **compose** a new message from the footer.
+- **Write new mail inside the extension:** From (any of your accounts), To,
+  Cc/Bcc, subject and text, with an automatically kept draft. Sends through
+  the Gmail API; without it, *Continue in Gmail* opens Gmail's composer with
+  everything filled in.
+- **Search** Gmail from the footer.
 - **Side panel mode:** the same UI docked beside the page, staying open
   while you browse (Settings, or the side-panel button in the popup).
 - Fixed size (460×600) popup, keyboard friendly, English and Persian, full RTL.
@@ -180,7 +187,8 @@ Counting, notifications and the quick actions need no setup.
 | Message row | Click to open it in the popup. Hover (or Tab to it) for mark as read / archive / spam / delete. |
 | Message view | *Mark as unread*, archive, spam, delete, *Open in Gmail*; with the API also the full text and a reply box. |
 | List header (one account) | **Mark all as read** (click twice). |
-| Footer | Search Gmail, compose, open Gmail. |
+| Footer | Search Gmail, write a new message (pencil), open Gmail. |
+| New message | Pick the From account, add To / Cc / Bcc, subject and text; *Send* (Gmail API) or *Continue in Gmail*. The draft is kept until you send or discard it. |
 | Notifications | Click to open; buttons for *Mark as read* and *Archive*. |
 
 Keyboard: `Tab` moves between controls; `←`/`→` (mirrored in RTL), `Home`
@@ -196,6 +204,7 @@ and `End` switch accounts; `↑`/`↓` move through messages; `Enter` opens;
 | Mark as read / unread, archive, spam, delete | Yes | Yes |
 | Mark all as read | Only the messages in the feed (max 20) | Every unread message in the inbox |
 | Full message text and reply in the popup | No (you see Gmail's preview text) | Yes |
+| Send new mail from the extension | No (*Continue in Gmail*, prefilled) | Yes |
 | Reliability | **Unofficial.** It can stop working whenever Gmail changes, and it may already not work on your account | Stable and documented |
 
 **Automatic mode** (default) tries the quick method first and **verifies**

@@ -175,6 +175,33 @@ try {
   await popup.eval(`[...document.querySelectorAll('.list .msg')].find((b) => b.getAttribute('aria-label').includes('Bookshop')).click()`);
   await sleep(600);
   await popup.shot('popup-reader.png');
+  await popup.eval(`document.getElementById('reader-back').click()`);
+  await sleep(300);
+
+  // Compose (the Work account pretends to be connected so the Send button shows).
+  await seed({ theme: 'system', oauthClientId: '123456789012-abcdefghijklmnopqrstuvwxyz012345.apps.googleusercontent.com', accounts: { ...prefs, 'work@example.com': { ...prefs['work@example.com'], actions: true } } });
+  await popup.eval(`chrome.storage.session.remove('draft')`);
+  await popup.eval(`document.getElementById('compose').click()`);
+  await sleep(500);
+  await popup.eval(`(() => {
+    const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    set('compose-to', 'dana@example.com, not-an-address');
+    set('compose-subject', 'Slides for Thursday');
+    set('compose-text', 'Hi Dana,\\n\\nHere are my slides for the roadmap review. Let me know if anything is missing.\\n\\nThanks!');
+    document.getElementById('compose-form').requestSubmit();
+  })()`);
+  await sleep(300);
+  console.log('  validation message:', await popup.eval(`document.getElementById('compose-status').textContent`));
+  await popup.eval(`(() => { const el = document.getElementById('compose-to'); el.value = 'dana@example.com'; el.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('compose-status').textContent = ''; })()`);
+  await sleep(500);
+  await popup.shot('compose.png');
+  // Draft survives closing and reopening.
+  await popup.eval(`document.querySelector('#compose-form .reader-top .icon-btn').click()`);
+  await sleep(600);
+  await popup.eval(`document.getElementById('compose').click()`);
+  await sleep(600);
+  console.log('  draft after reopen:', await popup.eval(`document.getElementById('compose-subject').value`));
+  await seed();
   await popup.close();
 
   console.log('side panel');

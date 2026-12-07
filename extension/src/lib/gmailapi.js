@@ -253,21 +253,7 @@ export function buildReplyRaw({ to, subject, inReplyTo, references, text }) {
   const addr = bareAddress(oneLine(to));
   if (!addr) throw new GmailApiError('no-recipient', 0);
   const subj = oneLine(subject);
-  const reSubject = /^re:/i.test(subj) ? subj : `Re: ${subj}`;
-  const msgId = oneLine(inReplyTo);
-  const refs = oneLine([references, msgId].filter(Boolean).join(' ')).slice(0, 4000);
-  const lines = [
-    `To: ${addr}`,
-    `Subject: ${encodeHeaderWord(reSubject)}`,
-    ...(msgId ? [`In-Reply-To: ${msgId}`] : []),
-    ...(refs ? [`References: ${refs}`] : []),
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
-    '',
-    (toBase64(new TextEncoder().encode(String(text))).match(/.{1,76}/g) || ['']).join('\r\n'),
-  ];
-  return toBase64(new TextEncoder().encode(lines.join('\r\n'))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return buildMessageRaw({ to: [addr], subject: /^re:/i.test(subj) ? subj : `Re: ${subj}`, text, inReplyTo, references });
 }
 
 /**
@@ -322,4 +308,75 @@ export async function markAllInboxRead(fetchImpl, token) {
     });
   }
   return capped.length;
+}
+
+// ------------------------------------------------------------- new message
+
+/** Limits for a composed message. */
+export const MAX_RECIPIENTS = 50;
+export const MAX_SUBJECT_CHARS = 500;
+export const MAX_BODY_CHARS_OUT = 100_000;
+
+const ADDRESS_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+
+/**
+ * Split a recipient field ("a@x.com, Name <b@y.org>; c@z.net") into bare
+ * addresses. Display names are dropped on purpose: only the address goes
+ * into the header, which keeps header building simple and injection-proof.
+ * @param {string} value
+ * @returns {{ addresses: string[], invalid: string[] }}
+ */
+export function parseAddressList(value) {
+  const addresses = [];
+  const invalid = [];
+  for (const part of String(value || '').split(/[,;\n]+/)) {
+    const raw = part.trim();
+    if (!raw) continue;
+    const addr = (bareAddress(raw) || raw).trim();
+    if (ADDRESS_RE.test(addr) && addr.length <= 254) {
+      if (!addresses.some((a) => a.toLowerCase() === addr.toLowerCase())) addresses.push(addr);
+    } else {
+      invalid.push(raw.slice(0, 80));
+    }
+  }
+  return { addresses, invalid };
+}
+
+/**
+ * Build a plain-text RFC 5322 message (base64url) for messages.send.
+ * All header values are single-line and only bare addresses are used.
+ * @param {{ to: string[], cc?: string[], bcc?: string[], subject: string, text: string, inReplyTo?: string, references?: string }} p
+ * @returns {string}
+ */
+export function buildMessageRaw({ to, cc = [], bcc = [], subject, text, inReplyTo = '', references = '' }) {
+  const clean = (/** @type {string[]} */ list) => list.map((a) => oneLine(a)).filter((a) => ADDRESS_RE.test(a));
+  const [toList, ccList, bccList] = [clean(to), clean(cc), clean(bcc)];
+  if (toList.length + ccList.length + bccList.length === 0) throw new GmailApiError('no-recipient', 0);
+  if (toList.length + ccList.length + bccList.length > MAX_RECIPIENTS) throw new GmailApiError('too-many-recipients', 0);
+  const msgId = oneLine(inReplyTo);
+  const refs = oneLine([references, msgId].filter(Boolean).join(' ')).slice(0, 4000);
+  const lines = [
+    ...(toList.length ? [`To: ${toList.join(', ')}`] : []),
+    ...(ccList.length ? [`Cc: ${ccList.join(', ')}`] : []),
+    ...(bccList.length ? [`Bcc: ${bccList.join(', ')}`] : []),
+    `Subject: ${encodeHeaderWord(oneLine(subject).slice(0, MAX_SUBJECT_CHARS))}`,
+    ...(msgId ? [`In-Reply-To: ${msgId}`] : []),
+    ...(refs ? [`References: ${refs}`] : []),
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    (toBase64(new TextEncoder().encode(String(text).slice(0, MAX_BODY_CHARS_OUT))).match(/.{1,76}/g) || ['']).join('\r\n'),
+  ];
+  return toBase64(new TextEncoder().encode(lines.join('\r\n'))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * Send a new message.
+ * @param {typeof fetch} fetchImpl
+ * @param {string} token
+ * @param {{ to: string[], cc?: string[], bcc?: string[], subject: string, text: string }} msg
+ */
+export async function sendNewMessage(fetchImpl, token, msg) {
+  await call(fetchImpl, token, '/messages/send', { method: 'POST', body: { raw: buildMessageRaw(msg) } });
 }

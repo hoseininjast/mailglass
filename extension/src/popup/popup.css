@@ -707,3 +707,106 @@ html.panel .reader-body {
     display: none;
   }
 }
+
+/* ---- compose ---- */
+.compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 14px;
+  min-height: 470px;
+  animation: rise 0.2s var(--ease) both;
+}
+
+html.panel .compose {
+  min-height: calc(100vh - 150px);
+}
+
+.compose-title {
+  flex: 1;
+  margin: 0 8px;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.compose-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  border-block-end: 1px solid var(--hairline);
+}
+
+.compose-row label {
+  flex: none;
+  width: 56px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.compose-row input,
+.compose-row select {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.compose-row select option {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.compose-row input:focus-visible,
+.compose-row select:focus-visible {
+  outline: none;
+}
+
+.compose-row:focus-within {
+  border-block-end-color: var(--accent);
+  box-shadow: 0 1px 0 var(--accent);
+}
+
+.cc-toggle {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: var(--text-sm);
+}
+
+.compose textarea {
+  flex: 1;
+  min-height: 160px;
+  resize: none;
+  margin-top: 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--inset, transparent);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.compose-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--hover);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.compose-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.reply-status.bad {
+  color: var(--danger);
+}
