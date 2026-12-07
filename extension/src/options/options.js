@@ -83,6 +83,9 @@ function renderAccents(s) {
   if (s.theme === 'contrast') {
     wrap.append(el('p', { className: 'muted small', text: t('accentContrastNote') }));
   }
+  const openAs = /** @type {HTMLSelectElement} */ ($('open-as'));
+  openAs.value = s.openAs;
+  openAs.onchange = () => save((x) => ({ ...x, openAs: openAs.value }));
   const effects = /** @type {HTMLInputElement} */ ($('effects'));
   effects.checked = s.effects;
   effects.onchange = () => save((x) => ({ ...x, effects: effects.checked }));

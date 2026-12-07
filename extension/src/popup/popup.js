@@ -16,6 +16,14 @@ import { openInGmail } from '../lib/tabs.js';
  */
 
 const ALL = '__all__';
+/** Running in Chrome's side panel (panel.html → popup.html?panel=1) instead of the popup. */
+const IN_PANEL = new URLSearchParams(location.search).has('panel');
+if (IN_PANEL) document.documentElement.classList.add('panel');
+
+/** Close the popup after handing off to Gmail; the side panel stays open. */
+function closeUi() {
+  if (!IN_PANEL) window.close();
+}
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
@@ -307,7 +315,7 @@ function messageRow(entry, account, now, showAccount) {
       return;
     }
     await openInGmail(messageUrl(account.index, entry.link), account.index);
-    window.close();
+    closeUi();
   });
   li.append(btn);
   if (canAct(account.email)) li.append(actionButtons(entry, account, subject));
@@ -402,7 +410,7 @@ function stateBox(title, body, action) {
     const b = el('button', { className: 'btn btn-primary', text: action.label, attrs: { type: 'button' } });
     b.addEventListener('click', async () => {
       await openInGmail(action.url, action.index);
-      window.close();
+      closeUi();
     });
     box.append(b);
   }
@@ -511,7 +519,7 @@ function renderReader() {
   open.append(el('span', { text: t('openInGmail') }), svgIcon('#i-open', 'icon icon-sm'));
   open.addEventListener('click', async () => {
     await openInGmail(messageUrl(r.index, entry.link), r.index);
-    window.close();
+    closeUi();
   });
   top.append(back, open);
   card.append(top);
@@ -631,7 +639,7 @@ function showError(error, email) {
     const go = el('button', { className: 'link-btn banner-action', text: t('openActionSettings'), attrs: { type: 'button' } });
     go.addEventListener('click', () => {
       chrome.runtime.openOptionsPage();
-      window.close();
+      closeUi();
     });
     banner.append(' ', go);
   }
@@ -652,13 +660,13 @@ $('search').addEventListener('submit', async (e) => {
   if (!q) return;
   const index = targetAccount()?.index ?? 0;
   await openInGmail(`https://mail.google.com/mail/u/${index}/#search/${encodeURIComponent(q)}`, index);
-  window.close();
+  closeUi();
 });
 
 $('compose').addEventListener('click', async () => {
   const index = targetAccount()?.index ?? 0;
   await openInGmail(`https://mail.google.com/mail/u/${index}/?view=cm&fs=1&tf=1`, index);
-  window.close();
+  closeUi();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -716,15 +724,31 @@ async function refresh() {
 }
 
 $('refresh').addEventListener('click', refresh);
+// Move from the popup into the side panel (needs this click as the user gesture).
+const sideBtn = /** @type {HTMLButtonElement} */ ($('open-side-panel'));
+if (IN_PANEL || !chrome.sidePanel?.open) {
+  sideBtn.hidden = true;
+} else {
+  sideBtn.addEventListener('click', async () => {
+    try {
+      const win = await chrome.windows.getCurrent();
+      if (win.id !== undefined) await chrome.sidePanel.open({ windowId: win.id });
+      window.close();
+    } catch {
+      sideBtn.hidden = true;
+    }
+  });
+}
+
 $('settings').addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
-  window.close();
+  closeUi();
 });
 $('open-gmail').addEventListener('click', async () => {
   const target = targetAccount();
   const index = target ? target.index : 0;
   await openInGmail(inboxUrl(index), index);
-  window.close();
+  closeUi();
 });
 
 // --------------------------------------------------------------- keyboard

@@ -241,6 +241,20 @@ chrome.notifications.onClosed.addListener(async (id) => {
 
 // ----------------------------------------------------------------- alarms
 
+/**
+ * Toolbar icon opens the popup or Chrome's side panel (same UI).
+ * @param {string} openAs
+ */
+async function applyOpenAs(openAs) {
+  const panel = openAs === 'sidepanel' && !!chrome.sidePanel;
+  try {
+    await chrome.action.setPopup({ popup: panel ? '' : 'src/popup/popup.html' });
+    if (chrome.sidePanel) await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: panel });
+  } catch {
+    // Older Chrome without side panel support: keep the popup.
+  }
+}
+
 /** @param {number} minutes */
 async function ensureAlarm(minutes) {
   const existing = await chrome.alarms.get(ALARM);
@@ -270,6 +284,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const before = normalizeSettings(changes.settings.oldValue);
   const after = normalizeSettings(changes.settings.newValue);
   if (before.pollMinutes !== after.pollMinutes) ensureAlarm(after.pollMinutes);
+  if (before.openAs !== after.openAs) applyOpenAs(after.openAs);
   refreshBadgeFromStorage();
 });
 
@@ -619,4 +634,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 // Re-arm the alarm whenever the worker starts (covers updates/reloads where
 // neither onInstalled nor onStartup fires for an existing profile).
-loadSettings().then((s) => ensureAlarm(s.pollMinutes));
+loadSettings().then((s) => {
+  ensureAlarm(s.pollMinutes);
+  applyOpenAs(s.openAs);
+});

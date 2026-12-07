@@ -519,5 +519,17 @@
   },
   "trigger_other": {
     "message": "After an action"
+  },
+  "openSidePanel": {
+    "message": "Open in side panel"
+  },
+  "openAsLabel": {
+    "message": "Toolbar icon opens"
+  },
+  "openAsPopup": {
+    "message": "Popup"
+  },
+  "openAsPanel": {
+    "message": "Side panel (stays open beside the page)"
   }
 }

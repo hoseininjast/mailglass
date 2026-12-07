@@ -517,5 +517,17 @@
   },
   "trigger_other": {
     "message": "بعد از یک عملیات"
+  },
+  "openSidePanel": {
+    "message": "باز کردن در پنل کناری"
+  },
+  "openAsLabel": {
+    "message": "آیکون نوار ابزار باز می‌کند"
+  },
+  "openAsPopup": {
+    "message": "پنجره‌ی کوچک (پاپ‌آپ)"
+  },
+  "openAsPanel": {
+    "message": "پنل کناری (کنار صفحه باز می‌ماند)"
   }
 }

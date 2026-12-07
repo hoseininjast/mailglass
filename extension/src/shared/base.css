@@ -135,6 +135,11 @@ select {
   display: none;
 }
 
+/* The hidden attribute must win over component display rules. */
+[hidden] {
+  display: none !important;
+}
+
 .muted {
   color: var(--muted);
 }
