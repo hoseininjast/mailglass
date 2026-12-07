@@ -384,8 +384,27 @@ $('redirect-copy').addEventListener('click', async (e) => {
 
 // ------------------------------------------------------------------ start
 
+/** @param {any[]} log */
+function renderLog(log) {
+  const list = $('check-log');
+  list.replaceChildren();
+  const fmt = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  for (const e of (Array.isArray(log) ? log : []).slice(0, 30)) {
+    const li = el('li', { className: e.errors?.length ? 'bad' : '' });
+    li.append(
+      el('time', { text: fmt.format(new Date(e.at)) }),
+      el('span', { text: t(`trigger_${e.trigger}`) || e.trigger }),
+      el('span', { text: t('logLine', [formatCount(e.found, locale), formatCount(e.unread, locale), formatCount(e.ms, locale)]) }),
+    );
+    if (e.errors?.length) li.append(el('span', { className: 'log-err', text: e.errors.join(', ') }));
+    list.append(li);
+  }
+  if (!list.children.length) list.append(el('li', { className: 'muted', text: t('logEmpty') }));
+}
+
 async function render() {
-  const [s, { accounts }] = await Promise.all([loadSettings(), chrome.storage.local.get('accounts')]);
+  const [s, { accounts, checkLog }] = await Promise.all([loadSettings(), chrome.storage.local.get(['accounts', 'checkLog'])]);
+  renderLog(checkLog);
   renderClientId(s);
   renderThemes(s);
   renderAccents(s);
@@ -394,7 +413,7 @@ async function render() {
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && (changes.settings || changes.accounts)) render();
+  if (area === 'local' && (changes.settings || changes.accounts || changes.checkLog)) render();
 });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
 

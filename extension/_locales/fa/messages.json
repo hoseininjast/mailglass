@@ -490,5 +490,32 @@
   },
   "reconnected": {
     "message": "ذخیره شد. $1 حساب خودکار دوباره وصل شد."
+  },
+  "sectionLog": {
+    "message": "گزارش بررسی‌ها"
+  },
+  "logHelp": {
+    "message": "۳۰ بررسی آخر. اگر ایمیل جدید دیر نمایش داده شد، اینجا معلوم می‌شود بررسی‌ها سر وقت انجام شده‌اند یا نه."
+  },
+  "logLine": {
+    "message": "$1 حساب · $2 خوانده‌نشده · $3 میلی‌ثانیه"
+  },
+  "logEmpty": {
+    "message": "هنوز بررسی‌ای انجام نشده."
+  },
+  "trigger_timer": {
+    "message": "زمان‌بندی‌شده"
+  },
+  "trigger_popup": {
+    "message": "باز شدن پنجره"
+  },
+  "trigger_startup": {
+    "message": "شروع مرورگر"
+  },
+  "trigger_install": {
+    "message": "نصب / به‌روزرسانی"
+  },
+  "trigger_other": {
+    "message": "بعد از یک عملیات"
   }
 }

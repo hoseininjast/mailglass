@@ -53,11 +53,12 @@ export function mergeDiscovery(prev, discovery, now) {
   }
   // If the very first run fails there are no accounts to mark; the caller
   // stores the run-level error (meta.lastError) for the popup instead.
-  const transient = discovery.stop.reason === 'error';
+  const transient = discovery.stop.reason === 'error' || (discovery.errors?.length ?? 0) > 0;
+  const firstError = discovery.stop.message || discovery.errors?.[0]?.message || 'error';
   for (const old of byEmail.values()) {
     if (found.has(old.email)) continue;
     out.push(transient
-      ? { ...old, status: 'error', lastChecked: now, error: discovery.stop.message || 'error' }
+      ? { ...old, status: 'error', lastChecked: now, error: firstError }
       : { ...old, status: 'signed-out', unread: 0, entries: [], lastChecked: now, error: '' });
   }
   return out.slice(0, MAX_TRACKED_ACCOUNTS);

@@ -74,3 +74,17 @@ test('recently acted-on entries stay hidden until the feed catches up', () => {
   const later = applyHidden(accounts, r.hidden, 600);
   assert.equal(later.accounts[0].entries.length, 2, 'shown again after expiry');
 });
+
+test('accounts not found while some index errored are kept as error, not signed out', () => {
+  const prev = [acct('a@example.com', 0), acct('b@example.com', 1, { unread: 5 }), acct('c@example.com', 2)];
+  const r = mergeDiscovery(prev, {
+    accounts: [{ index: 0, email: 'a@example.com', feed: feed('a@example.com', 1) }, { index: 2, email: 'c@example.com', feed: feed('c@example.com', 2) }],
+    errors: [{ index: 1, message: 'rate-limited' }],
+    stop: { index: 3, reason: 'signed-out' },
+  }, 9);
+  const b = r.find((a) => a.email === 'b@example.com');
+  assert.equal(b.status, 'error');
+  assert.equal(b.error, 'rate-limited');
+  assert.equal(b.unread, 5, 'stale count kept');
+  assert.equal(r.find((a) => a.email === 'c@example.com').unread, 2, 'later account updated');
+});

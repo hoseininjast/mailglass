@@ -15,7 +15,6 @@ import { openInGmail } from '../lib/tabs.js';
  * @typedef {{ email: string, entryId: string, index: number, entry: AtomEntry, read: 'idle' | 'busy' | 'read' | 'unread' | 'failed' }} Reader
  */
 
-const STALE_MS = 45_000;
 const ALL = '__all__';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -772,4 +771,5 @@ chrome.storage.onChanged.addListener((changes, area) => {
 localize();
 await initTheme();
 await load();
-if (!view.meta.lastPoll || Date.now() - view.meta.lastPoll > STALE_MS) refresh();
+// Always check when the popup opens, so what you see is current.
+refresh();

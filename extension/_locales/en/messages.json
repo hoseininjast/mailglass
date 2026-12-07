@@ -492,5 +492,32 @@
   },
   "reconnected": {
     "message": "Saved. $1 account(s) reconnected automatically."
+  },
+  "sectionLog": {
+    "message": "Check log"
+  },
+  "logHelp": {
+    "message": "The last 30 checks. If new mail shows up late, this shows whether checks are running on time."
+  },
+  "logLine": {
+    "message": "$1 accounts · $2 unread · $3 ms"
+  },
+  "logEmpty": {
+    "message": "No checks yet."
+  },
+  "trigger_timer": {
+    "message": "Scheduled"
+  },
+  "trigger_popup": {
+    "message": "Popup opened"
+  },
+  "trigger_startup": {
+    "message": "Browser started"
+  },
+  "trigger_install": {
+    "message": "Installed / updated"
+  },
+  "trigger_other": {
+    "message": "After an action"
   }
 }

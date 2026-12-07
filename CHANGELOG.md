@@ -31,6 +31,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- New mail could be missed until the popup was opened: a single transient
+  feed error (network blip, rate limit) stopped the whole check, so later
+  accounts were not updated. Errors are now retried once and a failing
+  account no longer blocks the others. The popup also checks every time it
+  opens, and Settings has a check log for diagnosing late mail.
+
 - Keyboard focus is kept when a background check refreshes the popup.
 - Contrast tests now check the actual composited colors of every surface.
 

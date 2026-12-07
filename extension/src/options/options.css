@@ -516,3 +516,37 @@ a {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ---- check log ---- */
+.check-log {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  border-radius: var(--radius);
+  background: var(--inset);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.check-log li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 7px 12px;
+  border-block-end: 1px solid var(--hairline);
+}
+
+.check-log li:last-child {
+  border-block-end: 0;
+}
+
+.check-log time {
+  font-weight: 600;
+}
+
+.check-log .log-err {
+  flex-basis: 100%;
+  color: var(--danger);
+}

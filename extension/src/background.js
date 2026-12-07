@@ -47,16 +47,18 @@ const t = (key, subs) => chrome.i18n.getMessage(key, subs?.map(String)) || key;
 // ---------------------------------------------------------------- polling
 
 /** Poll all accounts once; concurrent callers share the same run. */
-function poll() {
+/** @param {string} [trigger] What started this check (shown in the check log). */
+function poll(trigger = 'other') {
   if (!inflight) {
-    inflight = runPoll().finally(() => {
+    inflight = runPoll(trigger).finally(() => {
       inflight = null;
     });
   }
   return inflight;
 }
 
-async function runPoll() {
+/** @param {string} trigger */
+async function runPoll(trigger) {
   const now = Date.now();
   const stored = await chrome.storage.local.get(['accounts', 'seen']);
   /** @type {AccountState[]} */
@@ -64,7 +66,9 @@ async function runPoll() {
   /** @type {Record<string, string[]>} */
   const prevSeen = stored.seen && typeof stored.seen === 'object' ? stored.seen : {};
 
-  const discovery = await discoverAccounts(fetcher);
+  const knownCount = prev.filter((a) => a.status !== 'signed-out').reduce((n, a) => Math.max(n, a.index + 1), 0);
+  const started = Date.now();
+  const discovery = await discoverAccounts(fetcher, undefined, { knownCount });
   // Read the hidden list after the (slow) network part so an action taken
   // meanwhile is respected.
   const { hidden: storedHidden } = await chrome.storage.session.get('hidden');
@@ -82,7 +86,18 @@ async function runPoll() {
   const lastError = discovery.stop.reason === 'error' && discovery.accounts.length === 0
     ? discovery.stop.message || 'error'
     : '';
-  await chrome.storage.local.set({ accounts, seen, meta: { lastPoll: now, lastError } });
+  // Check log (last 30 runs) so missed checks can be diagnosed in Settings.
+  const { checkLog } = await chrome.storage.local.get('checkLog');
+  const entry = {
+    at: now,
+    ms: Date.now() - started,
+    trigger,
+    found: discovery.accounts.length,
+    unread: discovery.accounts.reduce((n, a) => n + a.feed.fullcount, 0),
+    errors: (discovery.errors || []).map((e) => `#${e.index} ${e.message}`).concat(discovery.stop.reason === 'error' ? [`#${discovery.stop.index} ${discovery.stop.message}`] : []),
+  };
+  const log = [entry, ...(Array.isArray(checkLog) ? checkLog : [])].slice(0, 30);
+  await chrome.storage.local.set({ accounts, seen, meta: { lastPoll: now, lastError }, checkLog: log });
 
   await updateBadge(accounts, settings, lastError);
 
@@ -235,19 +250,19 @@ async function ensureAlarm(minutes) {
 }
 
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === ALARM) poll();
+  if (alarm.name === ALARM) poll('timer');
 });
 
 chrome.runtime.onInstalled.addListener(async () => {
   const settings = await loadSettings();
   await chrome.storage.local.set({ settings });
   await ensureAlarm(settings.pollMinutes);
-  await poll();
+  await poll('install');
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   await ensureAlarm((await loadSettings()).pollMinutes);
-  await poll();
+  await poll('startup');
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -593,7 +608,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg.type === 'refresh') {
-    poll().then(
+    poll('popup').then(
       () => sendResponse({ ok: true }),
       () => sendResponse({ ok: false }),
     );

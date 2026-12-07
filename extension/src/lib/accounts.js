@@ -116,6 +116,7 @@ export function createNetworkFetcher(fetchImpl, timeoutMs = 15_000) {
 /**
  * @typedef {Object} DiscoveryResult
  * @property {DiscoveredAccount[]} accounts
+ * @property {{ index: number, message: string }[]} [errors] Indexes that failed but were skipped
  * @property {{ index: number, reason: 'signed-out' | 'error' | 'duplicate' | 'no-email' | 'max', message?: string }} stop
  */
 
@@ -124,25 +125,47 @@ export function createNetworkFetcher(fetchImpl, timeoutMs = 15_000) {
  * signed out, errors, has no recognizable address, or repeats an address
  * already seen (Google maps out-of-range indexes onto existing accounts).
  *
+ * Transient errors are retried once. An index that still fails is skipped
+ * (not a stop) while it is below `knownCount`, the number of accounts seen
+ * last time, so later accounts keep updating.
+ *
  * @param {FeedFetcher} fetcher
  * @param {number} [maxIndex]
+ * @param {{ knownCount?: number, retryDelayMs?: number }} [opts]
  * @returns {Promise<DiscoveryResult>}
  */
-export async function discoverAccounts(fetcher, maxIndex = MAX_ACCOUNT_INDEX) {
+export async function discoverAccounts(fetcher, maxIndex = MAX_ACCOUNT_INDEX, opts = {}) {
+  const knownCount = Math.min(opts.knownCount ?? 0, maxIndex + 1);
+  const retryDelayMs = opts.retryDelayMs ?? 1500;
   /** @type {DiscoveredAccount[]} */
   const accounts = [];
+  /** @type {{ index: number, message: string }[]} */
+  const errors = [];
   const seen = new Set();
   for (let index = 0; index <= maxIndex; index++) {
-    const result = await fetcher(index);
-    if (result.kind === 'signed-out') return { accounts, stop: { index, reason: 'signed-out' } };
-    if (result.kind === 'error') return { accounts, stop: { index, reason: 'error', message: result.message } };
+    let result = await fetcher(index);
+    if (result.kind === 'error') {
+      // Transient (network blip, 429, 5xx): retry once before giving up.
+      if (retryDelayMs > 0) await new Promise((r) => setTimeout(r, retryDelayMs));
+      result = await fetcher(index);
+    }
+    if (result.kind === 'signed-out') return { accounts, errors, stop: { index, reason: 'signed-out' } };
+    if (result.kind === 'error') {
+      // One failing account must not freeze the accounts after it: keep
+      // probing while we are still within the accounts we knew about.
+      if (index + 1 < knownCount) {
+        errors.push({ index, message: result.message });
+        continue;
+      }
+      return { accounts, errors, stop: { index, reason: 'error', message: result.message } };
+    }
     const email = result.feed.email;
-    if (!email) return { accounts, stop: { index, reason: 'no-email' } };
-    if (seen.has(email)) return { accounts, stop: { index, reason: 'duplicate' } };
+    if (!email) return { accounts, errors, stop: { index, reason: 'no-email' } };
+    if (seen.has(email)) return { accounts, errors, stop: { index, reason: 'duplicate' } };
     seen.add(email);
     accounts.push({ index, email, feed: result.feed });
   }
-  return { accounts, stop: { index: maxIndex + 1, reason: 'max' } };
+  return { accounts, errors, stop: { index: maxIndex + 1, reason: 'max' } };
 }
 
 /**

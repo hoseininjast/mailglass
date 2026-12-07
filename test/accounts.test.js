@@ -80,7 +80,7 @@ test('malformed XML is an error, not a sign-out', () => {
 
 test('a network error stops discovery with reason error', async () => {
   const { fetcher } = tableFetcher({ 0: okResponse(feedFor('a@example.com')), 1: 'throw' });
-  const r = await discoverAccounts(fetcher);
+  const r = await discoverAccounts(fetcher, undefined, { retryDelayMs: 0 });
   assert.equal(r.accounts.length, 1);
   assert.deepEqual(r.stop, { index: 1, reason: 'error', message: 'network' });
 });
@@ -158,4 +158,32 @@ test('indexFromGmailUrl recognises Gmail tabs per account', () => {
   assert.equal(indexFromGmailUrl('https://mail.google.com/chat/u/1/'), -1);
   assert.equal(indexFromGmailUrl('https://example.com/mail/u/1/'), -1);
   assert.equal(indexFromGmailUrl('garbage'), -1);
+});
+
+test('a transient error is retried once and can succeed', async () => {
+  let calls = 0;
+  const fetcher = async (i) => {
+    if (i === 0) {
+      calls++;
+      return calls === 1 ? { kind: 'error', message: 'rate-limited' } : classifyResponse(okResponse(feedFor('a@example.com', 2)));
+    }
+    return { kind: 'signed-out' };
+  };
+  const r = await discoverAccounts(fetcher, undefined, { retryDelayMs: 0 });
+  assert.deepEqual(r.accounts.map((a) => a.email), ['a@example.com']);
+  assert.deepEqual(r.errors, []);
+  assert.equal(calls, 2);
+});
+
+test('one failing account does not freeze the accounts after it', async () => {
+  const { fetcher, calls } = tableFetcher({
+    0: okResponse(feedFor('a@example.com')),
+    1: 'throw',
+    2: okResponse(feedFor('c@example.com', 4)),
+  });
+  const r = await discoverAccounts(fetcher, undefined, { knownCount: 3, retryDelayMs: 0 });
+  assert.deepEqual(r.accounts.map((a) => [a.index, a.email]), [[0, 'a@example.com'], [2, 'c@example.com']]);
+  assert.deepEqual(r.errors, [{ index: 1, message: 'network' }]);
+  assert.equal(r.stop.reason, 'signed-out', 'probing continued to index 3');
+  assert.deepEqual(calls, [0, 1, 1, 2, 3]);
 });
