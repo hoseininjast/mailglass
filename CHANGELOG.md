@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
+### Added
+
+- Side panel mode: the same UI docked beside the page (Settings → toolbar
+  icon opens *Side panel*, or the new button in the popup header).
+- README banner, badges and step-by-step install pictures;
+  `scripts/screenshots.mjs` regenerates every image from sample data.
+- CI workflow (tests on every push/PR), contributing guide, security policy,
+  issue and pull-request templates.
+
+### Fixed
+
+- Elements marked `hidden` could stay visible when a component set its own
+  `display` (the side-panel button showed inside the side panel).
+- The header no longer overlaps in narrow side panels.
+
 ## [1.0.0] - 2026-12-07
 
 First public release.
@@ -48,5 +65,6 @@ First public release.
   request builder.
 - Release packaging script and GitHub Actions workflow.
 
-[Unreleased]: https://github.com/hoseininjast/mailglass/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/hoseininjast/mailglass/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/hoseininjast/mailglass/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/hoseininjast/mailglass/releases/tag/v1.0.0

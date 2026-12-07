@@ -1,8 +1,20 @@
+<p align="center">
+  <img src="docs/banner.png" alt="Mailglass" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/hoseininjast/mailglass/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hoseininjast/mailglass?style=flat-square&color=4338ca&label=release"></a>
+  <a href="https://github.com/hoseininjast/mailglass/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/hoseininjast/mailglass/ci.yml?branch=main&style=flat-square&label=tests"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/hoseininjast/mailglass?style=flat-square&color=0891b2"></a>
+  <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-V3-0e7490?style=flat-square">
+  <img alt="No tracking" src="https://img.shields.io/badge/tracking-none-15803d?style=flat-square">
+</p>
+
 <div dir="rtl">
 
 # Mailglass — اعلان ایمیل‌های خوانده‌نشده برای Gmail
 
-[English](README.md) · [حریم خصوصی](PRIVACY.md) · [تغییرات](CHANGELOG.md) · [مجوز MIT](LICENSE)
+[دانلود](https://github.com/hoseininjast/mailglass/releases/latest) · [English](README.md) · [حریم خصوصی](PRIVACY.md) · [تغییرات](CHANGELOG.md) · [مجوز MIT](LICENSE)
 
 **Mailglass** یک افزونه‌ی رایگان و متن‌باز برای کروم است که **همه‌ی** حساب‌های Gmail شما را هم‌زمان زیر نظر دارد: شمارنده‌ی ایمیل‌های خوانده‌نشده روی نوار ابزار، یک پنجره برای خواندن و مرتب کردن ایمیل‌ها، و اعلان دسکتاپ برای پیام‌های جدید. تعداد حساب‌ها نامحدود است، همه‌ی پوسته‌ها رایگان‌اند و هیچ ردیابی‌ای در کار نیست.
 
@@ -11,8 +23,9 @@
 > Mailglass پروژه‌ای مستقل است و هیچ ارتباطی با Google ندارد. Gmail علامت تجاری Google LLC است.
 
 <p align="center">
-  <img src="docs/screenshots/popup-light.png" width="380" alt="پنجره‌ی Mailglass با پوسته‌ی روشن">
-  <img src="docs/screenshots/popup-dark.png" width="380" alt="پنجره‌ی Mailglass با پوسته‌ی تیره">
+  <img src="docs/screenshots/popup-light.png" width="280" alt="پنجره‌ی Mailglass با پوسته‌ی روشن">
+  <img src="docs/screenshots/popup-reader.png" width="280" alt="خواندن پیام داخل افزونه">
+  <img src="docs/screenshots/side-panel.png" width="240" alt="حالت پنل کناری">
 </p>
 
 ## امکانات
@@ -32,6 +45,7 @@
 - «همه خوانده‌شده» برای هر حساب، با یک کلیک تأیید.
 - اگر Gmail API را وصل کنید: متن کامل پیام و پاسخ سریع داخل همین پنجره.
 - جست‌وجو در Gmail و نوشتن ایمیل جدید از پایین پنجره.
+- **حالت پنل کناری:** همین رابط کنار صفحه باز می‌ماند و موقع گشت‌وگذار بسته نمی‌شود. از تنظیمات یا دکمه‌ی پنل کناری در پنجره فعال می‌شود.
 - اندازه‌ی ثابت، قابل استفاده با کیبورد، فارسی و انگلیسی با راست‌به‌چپ کامل.
 
 **ظاهر**
@@ -41,10 +55,20 @@
 
 ## نصب
 
-1. فایل `mailglass-vX.Y.Z.zip` را از [صفحه‌ی Releases](https://github.com/hoseininjast/mailglass/releases) دانلود کنید و در پوشه‌ای که نگه می‌دارید از حالت فشرده خارج کنید.
-2. `chrome://extensions` را باز کنید و **Developer mode** را روشن کنید.
-3. روی **Load unpacked** بزنید و پوشه‌ای را که `manifest.json` دارد انتخاب کنید.
-4. افزونه را از آیکون پازل به نوار ابزار سنجاق کنید.
+1. فایل `mailglass-vX.Y.Z.zip` را از [آخرین نسخه](https://github.com/hoseininjast/mailglass/releases/latest) دانلود کنید و در پوشه‌ای که نگه می‌دارید از حالت فشرده خارج کنید.
+2. `chrome://extensions` را باز کنید و **Developer mode** را روشن کنید:
+
+<img src="docs/screenshots/install-1-developer-mode.png" width="640" alt="کلید Developer mode">
+
+3. روی **Load unpacked** بزنید و پوشه‌ای را که `manifest.json` دارد انتخاب کنید:
+
+<img src="docs/screenshots/install-2-load-unpacked.png" width="640" alt="دکمه‌ی Load unpacked">
+
+4. Mailglass در لیست ظاهر می‌شود. روشن بماند:
+
+<img src="docs/screenshots/install-3-loaded.png" width="640" alt="کارت Mailglass">
+
+5. از آیکون پازل در نوار ابزار کروم، کنار Mailglass روی سنجاق بزنید.
 
 برای نصب از سورس: ریپو را clone کنید و در مرحله‌ی ۳ پوشه‌ی `extension` را انتخاب کنید.
 
@@ -93,11 +117,13 @@ https://plcmjlfgdnbjeholilecojpfmfkkhpde.chromiumapp.org/
 
 7. Client ID را در تنظیمات Mailglass، بخش عملیات، وارد و ذخیره کنید. حساب‌هایی که قبلاً تأیید کرده بودید خودکار وصل می‌شوند. برای بقیه «وصل کردن برای عملیات» را بزنید.
 
+<img src="docs/screenshots/setup-client-id.png" width="600" alt="بخش عملیات در تنظیمات">
+
 ## تنظیمات
 
 - **حساب‌ها:** روشن/خاموش، نام نمایشی، رنگ، اتصال به Gmail API، فراموش کردن حساب خارج‌شده.
 - **عملیات:** باز کردن پیام داخل افزونه، خوانده‌شده هنگام باز کردن، روش انجام عملیات، Client ID.
-- **ظاهر:** پوسته، رنگ تأکیدی، افکت شیشه‌ای.
+- **ظاهر:** پوسته، رنگ تأکیدی، باز شدن به‌صورت پاپ‌آپ یا پنل کناری، افکت شیشه‌ای.
 - **بررسی:** فاصله‌ی بررسی و اعلان دسکتاپ.
 - **پشتیبان:** خروجی و ورودی همه‌ی تنظیمات در یک فایل.
 - **گزارش بررسی‌ها:** ۳۰ بررسی آخر، برای پیدا کردن علت دیر رسیدن ایمیل.
@@ -107,6 +133,7 @@ https://plcmjlfgdnbjeholilecojpfmfkkhpde.chromiumapp.org/
 - **داده‌ها:** هیچ داده‌ای جز درخواست به سرورهای خود گوگل از مرورگر خارج نمی‌شود: `mail.google.com`، و فقط در صورت اتصال API، `accounts.google.com` و `gmail.googleapis.com`. آمارگیری، تله‌متری و ردیابی در کار نیست. جزئیات در [PRIVACY.md](PRIVACY.md).
 - **`alarms`، `notifications` و `storage`:** برای بررسی دوره‌ای، اعلان، و ذخیره‌ی تنظیمات روی همین دستگاه.
 - **`cookies`:** فقط برای روش سریع، و فقط برای `mail.google.com`.
+- **`sidePanel`:** برای حالت پنل کناری.
 - **`identity` و دسترسی به `gmail.googleapis.com`:** فقط برای Gmail API اختیاری.
 
 ## رفع مشکل

@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do **not** paste real email content, tokens or your client secret.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Unread count / new mail detection
+        - Notifications
+        - Popup or side panel
+        - Actions (read, archive, spam, delete)
+        - Gmail API connection
+        - Settings / themes
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: Action method (Settings → Actions)
+      options:
+        - Automatic
+        - Quick method only
+        - Gmail API only
+        - Not relevant
+  - type: input
+    id: version
+    attributes:
+      label: Mailglass version
+      placeholder: "1.1.0 (shown at the bottom of Settings)"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: "Chrome 158 on macOS 14"
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Check log (optional)
+      description: For late or missing mail, a screenshot of Settings → Check log helps a lot.

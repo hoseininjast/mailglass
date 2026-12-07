@@ -1,0 +1,33 @@
+name: CI
+
+# Unit tests and syntax checks on every push and pull request.
+# Read-only token; no secrets are used.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Syntax check every extension script
+        run: find extension scripts -name '*.js' -o -name '*.mjs' | xargs -n1 node --check
+
+      - name: Manifest and locales are valid JSON
+        run: |
+          node -e "for (const f of ['extension/manifest.json','extension/_locales/en/messages.json','extension/_locales/fa/messages.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"

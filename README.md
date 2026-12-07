@@ -1,11 +1,34 @@
-# Mailglass — unread mail notifier for Gmail
+<p align="center">
+  <img src="docs/banner.png" alt="Mailglass: every Gmail account, one glassy inbox on your toolbar" width="100%">
+</p>
 
-[فارسی](README.fa.md) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md) · [License: MIT](LICENSE)
+<p align="center">
+  <a href="https://github.com/hoseininjast/mailglass/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hoseininjast/mailglass?style=flat-square&color=4338ca&label=release"></a>
+  <a href="https://github.com/hoseininjast/mailglass/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/hoseininjast/mailglass/ci.yml?branch=main&style=flat-square&label=tests"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/hoseininjast/mailglass?style=flat-square&color=0891b2"></a>
+  <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-V3-0e7490?style=flat-square">
+  <img alt="Chrome 116+" src="https://img.shields.io/badge/chrome-116%2B-2563eb?style=flat-square">
+  <img alt="No tracking" src="https://img.shields.io/badge/tracking-none-15803d?style=flat-square">
+  <img alt="No build step" src="https://img.shields.io/badge/build%20step-none-6d28d9?style=flat-square">
+  <img alt="English and Persian" src="https://img.shields.io/badge/i18n-English%20%7C%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-a21caf?style=flat-square">
+  <a href="https://github.com/hoseininjast/mailglass/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/hoseininjast/mailglass/total?style=flat-square&color=475569"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/hoseininjast/mailglass/releases/latest"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#optional-gmail-api-setup">Gmail API setup</a> ·
+  <a href="README.fa.md">فارسی</a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+# Mailglass
 
 **Mailglass** is a free, open-source Chrome extension that watches **all** of
-your Gmail accounts at once: an unread counter on the toolbar, a popup to
-read and triage mail, and desktop notifications for new messages. Unlimited
-accounts, every theme, no paywall, no tracking.
+your Gmail accounts at once: an unread counter on the toolbar, a popup (or
+side panel) to read and triage mail, and desktop notifications for new
+messages. Unlimited accounts, every theme, no paywall, no tracking.
 
 It was written as a free replacement for notifiers whose extra accounts and
 themes moved behind a subscription. Everything here is MIT-licensed and
@@ -14,10 +37,13 @@ stays free.
 > Mailglass is an independent project. It is not made, endorsed or
 > supported by Google. Gmail is a trademark of Google LLC.
 
-<p align="center">
-  <img src="docs/screenshots/popup-light.png" width="380" alt="Mailglass popup, light theme, showing unread mail from several accounts">
-  <img src="docs/screenshots/popup-dark.png" width="380" alt="Mailglass popup, dark theme">
-</p>
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/popup-light.png" width="300" alt="Popup, light theme"><br><sub>Popup</sub></td>
+    <td align="center"><img src="docs/screenshots/popup-reader.png" width="300" alt="Reading a message inside the popup"><br><sub>Read inside the extension</sub></td>
+    <td align="center"><img src="docs/screenshots/side-panel.png" width="260" alt="Side panel mode"><br><sub>Side panel</sub></td>
+  </tr>
+</table>
 
 ## Contents
 
@@ -69,7 +95,9 @@ stays free.
 - With the optional Gmail API connection: **full message text** and
   **quick reply** inside the popup.
 - **Search** Gmail and **compose** a new message from the footer.
-- Fixed size (460×600), keyboard friendly, English and Persian, full RTL.
+- **Side panel mode:** the same UI docked beside the page, staying open
+  while you browse (Settings, or the side-panel button in the popup).
+- Fixed size (460×600) popup, keyboard friendly, English and Persian, full RTL.
 
 **Looks**
 
@@ -83,7 +111,15 @@ stays free.
 - WCAG AA contrast is verified by unit tests for every theme × accent, on
   the actual composited colors.
 
-<p align="center"><img src="docs/screenshots/themes.png" width="760" alt="Paper, AMOLED, Forest and High-contrast themes"></p>
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/popup-dark.png" width="200" alt="Dark theme"><br><sub>Dark</sub></td>
+    <td align="center"><img src="docs/screenshots/theme-amoled.png" width="200" alt="AMOLED black theme"><br><sub>AMOLED black</sub></td>
+    <td align="center"><img src="docs/screenshots/theme-paper.png" width="200" alt="Paper theme"><br><sub>Paper</sub></td>
+    <td align="center"><img src="docs/screenshots/theme-forest.png" width="200" alt="Forest theme"><br><sub>Forest</sub></td>
+    <td align="center"><img src="docs/screenshots/theme-contrast.png" width="200" alt="High-contrast theme"><br><sub>High contrast</sub></td>
+  </tr>
+</table>
 
 ## Install
 
@@ -93,12 +129,23 @@ Chrome 116+ and other Chromium browsers (Edge, Brave, Vivaldi, Arc).
 **From a release (recommended)**
 
 1. Download `mailglass-vX.Y.Z.zip` from the
-   [Releases page](https://github.com/hoseininjast/mailglass/releases) and
-   unzip it to a folder you will keep (Chrome loads it from there).
-2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+   [latest release](https://github.com/hoseininjast/mailglass/releases/latest)
+   and unzip it into a folder you will keep (Chrome loads it from there).
+2. Open `chrome://extensions` and switch on **Developer mode** (top right).
+
+   <img src="docs/screenshots/install-1-developer-mode.png" width="680" alt="chrome://extensions with the Developer mode switch highlighted">
+
 3. Click **Load unpacked** and select the unzipped folder (the one that
    contains `manifest.json`).
-4. Pin Mailglass: puzzle icon in the toolbar → pin.
+
+   <img src="docs/screenshots/install-2-load-unpacked.png" width="680" alt="The Load unpacked button highlighted">
+
+4. Mailglass appears in the list. Keep it switched on.
+
+   <img src="docs/screenshots/install-3-loaded.png" width="680" alt="The Mailglass card in chrome://extensions">
+
+5. Pin it: click the puzzle-piece icon in Chrome's toolbar, then the pin
+   next to **Mailglass**.
 
 **From source**
 
@@ -128,7 +175,7 @@ Counting, notifications and the quick actions need no setup.
 | Where | What you can do |
 | --- | --- |
 | Toolbar badge | Total unread of enabled accounts. Hover for details. |
-| Popup header | Do Not Disturb, check now, settings. |
+| Popup header | Do Not Disturb, check now, open in side panel, settings. |
 | Account row | Click an account to filter; *All* shows everything. Scroll sideways with the mouse wheel. |
 | Message row | Click to open it in the popup. Hover (or Tab to it) for mark as read / archive / spam / delete. |
 | Message view | *Mark as unread*, archive, spam, delete, *Open in Gmail*; with the API also the full text and a reply box. |
@@ -207,12 +254,16 @@ you can use your client.
    secret is not used; do not share it.
 7. **In Mailglass:** Settings → *Actions* → paste the Client ID → *Save*.
    Accounts you approved before reconnect automatically; for the others
-   press **Connect for actions** and approve on Google's screen.
+   press **Connect for actions** (in *Accounts*) and approve on Google's screen.
+
+   <img src="docs/screenshots/setup-client-id.png" width="640" alt="The Actions section of Mailglass settings with the client ID field and the redirect URI">
 
 To remove access later: *Disconnect* in Settings, and revoke it at
 <https://myaccount.google.com/connections>.
 
 ## Settings reference
+
+<img src="docs/screenshots/settings.png" width="560" alt="Mailglass settings page">
 
 | Section | Setting | Default |
 | --- | --- | --- |
@@ -223,7 +274,7 @@ To remove access later: *Disconnect* in Settings, and revoke it at
 | | Mark as read when opened | On |
 | | How actions are carried out: Automatic / Quick method only / Gmail API only | Automatic |
 | | OAuth client ID, redirect URI (copy) | — |
-| Appearance | Theme, accent color, Glass effects | Match system, blue, on |
+| Appearance | Theme, accent color, toolbar icon opens popup or side panel, Glass effects | Match system, blue, popup, on |
 | Checking | Interval (1–15 min), desktop notifications | 1 min, on |
 | Backup | Export / import all settings as a JSON file | — |
 | Check log | Last 30 checks: time, trigger, accounts, unread, duration, errors | — |
@@ -303,6 +354,7 @@ is not used. Full policy: [PRIVACY.md](PRIVACY.md).
 | `notifications` | Desktop notifications for new messages. |
 | `storage` | Keep settings, accounts, messages, seen ids and the check log on this device. |
 | `cookies` | Quick method only: read Gmail's `GMAIL_AT` anti-forgery token. Chrome limits this to hosts the extension can access (mail.google.com). |
+| `sidePanel` | Optional side panel mode (the same UI docked beside the page). |
 | `identity` | Optional Gmail API sign-in (`chrome.identity.launchWebAuthFlow`). Unused until you add a client ID and connect. |
 | host `https://mail.google.com/*` | Read the feed with your session, quick actions, reuse an open Gmail tab. |
 | host `https://gmail.googleapis.com/*` | Optional Gmail API calls (actions, full text, reply). |
@@ -356,7 +408,9 @@ sh scripts/pack.sh
 XML, DTDs), account discovery and retries, new-mail detection, poll merging,
 themes and contrast, settings, OAuth parsing, Gmail API calls, reply
 building and the quick-method request builder. `scripts/pack.sh` writes
-`dist/mailglass-v<version>.zip`.
+`dist/mailglass-v<version>.zip`. `node scripts/screenshots.mjs` regenerates
+every image in `docs/` from sample data in a throwaway headless Chrome
+profile (your own profile is never touched).
 
 ```
 extension/                 ← load this folder in Chrome
@@ -368,9 +422,9 @@ extension/                 ← load this folder in Chrome
                              themes, format, tabs, actions, gauth, gmailapi, gmailweb
   src/popup/, src/options/, src/shared/
 test/                      ← node:test suites + hand-written fixtures (example.com only)
-docs/screenshots/          ← images used in this README
-scripts/pack.sh
-.github/workflows/release.yml
+docs/                      ← README images, banner source (banner.html)
+scripts/pack.sh, scripts/screenshots.mjs
+.github/                   ← CI, release workflow, issue/PR templates
 ```
 
 ## Releasing
@@ -411,6 +465,12 @@ per-account consent; Google's paid security review applies to apps published
 for many users, which is why every user brings their own client. Replaying
 Gmail's web requests needs no setup but is undocumented and fragile.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome: see
+[CONTRIBUTING.md](CONTRIBUTING.md). Security issues: please follow
+[SECURITY.md](SECURITY.md) instead of opening a public issue.
+
 ## License
 
-[MIT](LICENSE). Contributions welcome: open an issue or a pull request.
+[MIT](LICENSE).

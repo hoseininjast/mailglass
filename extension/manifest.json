@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "Mailglass",
   "description": "__MSG_extDescription__",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnN1JYEuJdULfYTW7aJUgz6dwT0iGiHMD1QR+B5W85ebprJ+zzuh1WZCSeRLBl4sJhReCStSR9n8jYRcvVsC6hToDi1RlLB2/OWeO7hoRVtXIUY9G1zzh5yVQ9OlNYzEwMgKGjjlTjJ8m1sY//FEYC96zSyoxKSiNZUahhu7uvZrwqgf/svtuhA8kPgHlBJq8lXZNpigDvf3+ogKYRlJ+Veo270i02Ixjm/WGO23cNgElWywdxTUna9exeOUe6G9QLEVQn7Yb9hte2zaFNgfy5txtCPEuHFoz0JEV+vuc7xQ6l3Ynt4V8+ZmbPxELF93WNra203NiWTBzHzydERND5QIDAQAB",
   "default_locale": "en",
   "minimum_chrome_version": "116",
