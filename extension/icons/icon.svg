@@ -1,19 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#17406B"/>
-      <stop offset="1" stop-color="#0F5E6B"/>
+      <stop offset="0" stop-color="#4338CA"/>
+      <stop offset="1" stop-color="#0891B2"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#E0F2FE" stop-opacity="0.92"/>
     </linearGradient>
   </defs>
-  <rect x="10" y="10" width="236" height="236" rx="52" fill="url(#bg)"/>
-  <!-- cubby frame: white block with four openings cut out (evenodd) -->
-  <path fill="#FFFFFF" fill-rule="evenodd" d="
-    M56 52 h144 a10 10 0 0 1 10 10 v132 a10 10 0 0 1 -10 10 h-144 a10 10 0 0 1 -10 -10 v-132 a10 10 0 0 1 10 -10 z
-    M64 70 h56 v52 h-56 z
-    M136 70 h56 v52 h-56 z
-    M64 138 h56 v52 h-56 z
-    M136 138 h56 v52 h-56 z"/>
-  <!-- the waiting letter in one mail slot -->
-  <rect x="140" y="80" width="48" height="38" rx="4" fill="#FFB547"/>
-  <path d="M142 84 L164 102 L186 84" fill="none" stroke="#17406B" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="10" y="10" width="236" height="236" rx="56" fill="url(#bg)"/>
+  <!-- soft glass pane behind -->
+  <rect x="58" y="52" width="140" height="104" rx="20" fill="#FFFFFF" fill-opacity="0.28"/>
+  <!-- envelope -->
+  <rect x="44" y="82" width="168" height="120" rx="22" fill="url(#glass)"/>
+  <path d="M56 98 L128 150 L200 98" fill="none" stroke="#4338CA" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
