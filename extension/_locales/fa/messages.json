@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "Pigeonhole"
+    "message": "Mailglass"
   },
   "extDescription": {
     "message": "شمارنده و اعلان رایگان و متن‌باز ایمیل‌های خوانده‌نشده برای Gmail، با حساب‌های نامحدود و بدون ردیابی."
   },
   "actionTitle": {
-    "message": "Pigeonhole"
+    "message": "Mailglass"
   },
   "badgeTitle": {
     "message": "$1 خوانده‌نشده"
@@ -102,13 +102,13 @@
     "message": "بررسی ایمیل ممکن نشد"
   },
   "emptyErrorBody": {
-    "message": "Pigeonhole خودکار دوباره تلاش می‌کند. می‌توانید «همین حالا بررسی کن» را هم بزنید."
+    "message": "Mailglass خودکار دوباره تلاش می‌کند. می‌توانید «همین حالا بررسی کن» را هم بزنید."
   },
   "signedOutTitle": {
     "message": "وارد Gmail نشده‌اید"
   },
   "signedOutBody": {
-    "message": "در همین مرورگر وارد Gmail شوید تا حساب‌هایتان اینجا نمایش داده شوند. Pigeonhole هیچ‌وقت رمز عبور شما را نمی‌بیند."
+    "message": "در همین مرورگر وارد Gmail شوید تا حساب‌هایتان اینجا نمایش داده شوند. Mailglass هیچ‌وقت رمز عبور شما را نمی‌بیند."
   },
   "signIn": {
     "message": "ورود به Gmail"
@@ -138,7 +138,7 @@
     "message": "همین الان"
   },
   "optionsTitle": {
-    "message": "تنظیمات Pigeonhole"
+    "message": "تنظیمات Mailglass"
   },
   "optionsIntro": {
     "message": "تغییرات همان لحظه ذخیره می‌شوند و فقط روی همین دستگاه می‌مانند."
@@ -252,7 +252,7 @@
     "message": "حریم خصوصی"
   },
   "privacyText": {
-    "message": "Pigeonhole فید صندوق ورودی را مستقیم از mail.google.com و با همان نشست موجود در این مرورگر می‌خواند. هیچ داده‌ای جای دیگری فرستاده نمی‌شود و هیچ آمارگیری یا ردیابی‌ای وجود ندارد."
+    "message": "Mailglass فید صندوق ورودی را مستقیم از mail.google.com و با همان نشست موجود در این مرورگر می‌خواند. هیچ داده‌ای جای دیگری فرستاده نمی‌شود و هیچ آمارگیری یا ردیابی‌ای وجود ندارد."
   },
   "versionLabel": {
     "message": "نسخه‌ی $1"
@@ -291,7 +291,7 @@
     "message": "عملیات: خوانده‌شده، بایگانی، اسپم، حذف"
   },
   "actionsIntro": {
-    "message": "Pigeonhole به دو روش روی پیام‌ها کار می‌کند. روش سریع تنظیمات لازم ندارد و مثل خود صفحه‌ی Gmail از نشست شما استفاده می‌کند. رسمی نیست، برای همین هر عملیات دوباره بررسی می‌شود. Gmail API رسمی است و خواندن کامل پیام و پاسخ دادن داخل پنجره را هم ممکن می‌کند. برایش یک OAuth client ID رایگان از Google Cloud خودتان لازم است (README را ببینید)."
+    "message": "Mailglass به دو روش روی پیام‌ها کار می‌کند. روش سریع تنظیمات لازم ندارد و مثل خود صفحه‌ی Gmail از نشست شما استفاده می‌کند. رسمی نیست، برای همین هر عملیات دوباره بررسی می‌شود. Gmail API رسمی است و خواندن کامل پیام و پاسخ دادن داخل پنجره را هم ممکن می‌کند. برایش یک OAuth client ID رایگان از Google Cloud خودتان لازم است (README را ببینید)."
   },
   "clientIdLabel": {
     "message": "OAuth client ID"
@@ -426,7 +426,7 @@
     "message": "ارسال نشد. دوباره امتحان کنید یا در Gmail پاسخ دهید."
   },
   "openInPopupLabel": {
-    "message": "باز کردن پیام‌ها داخل Pigeonhole"
+    "message": "باز کردن پیام‌ها داخل Mailglass"
   },
   "markReadOnOpenLabel": {
     "message": "علامت خوانده‌شده هنگام باز کردن"
@@ -477,13 +477,13 @@
     "message": "وارد کردن تنظیمات"
   },
   "exported": {
-    "message": "با نام pigeonhole-settings.json در پوشه‌ی دانلودها ذخیره شد."
+    "message": "با نام mailglass-settings.json در پوشه‌ی دانلودها ذخیره شد."
   },
   "imported": {
     "message": "تنظیمات وارد شد. حساب‌های وصل‌شده در اولین استفاده خودکار دوباره وصل می‌شوند."
   },
   "importFailed": {
-    "message": "این فایل، فایل تنظیمات Pigeonhole نیست."
+    "message": "این فایل، فایل تنظیمات Mailglass نیست."
   },
   "reconnecting": {
     "message": "در حال بررسی حساب‌هایی که قبلاً تأیید کرده‌اید…"

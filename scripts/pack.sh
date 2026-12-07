@@ -1,6 +1,6 @@
 #!/bin/sh
 # Zip the extension folder for a GitHub Release / "Load unpacked" users.
-# Usage: sh scripts/pack.sh            -> dist/pigeonhole-v<version>.zip
+# Usage: sh scripts/pack.sh            -> dist/mailglass-v<version>.zip
 # No dependencies besides POSIX sh, zip and node (to read the version).
 set -eu
 
@@ -12,7 +12,7 @@ case "$VERSION" in
   *[!0-9.]*|'') echo "Unexpected version in manifest: $VERSION" >&2; exit 1 ;;
 esac
 
-OUT="dist/pigeonhole-v$VERSION.zip"
+OUT="dist/mailglass-v$VERSION.zip"
 mkdir -p dist
 rm -f "$OUT"
 

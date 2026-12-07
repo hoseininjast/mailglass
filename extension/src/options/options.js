@@ -340,8 +340,8 @@ async function silentReconnect(msg) {
 
 $('export').addEventListener('click', async () => {
   const s = await loadSettings();
-  const blob = new Blob([JSON.stringify({ app: 'pigeonhole', version: 1, settings: s }, null, 2)], { type: 'application/json' });
-  const a = el('a', { attrs: { href: URL.createObjectURL(blob), download: 'pigeonhole-settings.json' } });
+  const blob = new Blob([JSON.stringify({ app: 'mailglass', version: 1, settings: s }, null, 2)], { type: 'application/json' });
+  const a = el('a', { attrs: { href: URL.createObjectURL(blob), download: 'mailglass-settings.json' } });
   document.body.append(a);
   a.click();
   a.remove();
@@ -361,7 +361,8 @@ $('import-file').addEventListener('change', async (e) => {
   }
   try {
     const data = JSON.parse(await file.text());
-    if (data?.app !== 'pigeonhole' || typeof data.settings !== 'object') throw new Error('not ours');
+    // 'pigeonhole' files come from before the rename.
+    if ((data?.app !== 'mailglass' && data?.app !== 'pigeonhole') || typeof data.settings !== 'object') throw new Error('not ours');
     // normalizeSettings drops anything unknown or invalid.
     const next = normalizeSettings(data.settings);
     await chrome.storage.local.set({ settings: next });

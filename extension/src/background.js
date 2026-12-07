@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Pigeonhole service worker.
+ * Mailglass service worker.
  *
  * MV3 service workers are killed when idle and restarted on events, so all
  * state lives in chrome.storage. The only module-level variable is the

@@ -42,5 +42,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.zip \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Pigeonhole $GITHUB_REF_NAME" \
+            --title "Mailglass $GITHUB_REF_NAME" \
             --notes "See CHANGELOG.md for details. Install: unzip, then chrome://extensions → Developer mode → Load unpacked."

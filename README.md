@@ -1,8 +1,8 @@
-# Pigeonhole — unread notifier for Gmail
+# Mailglass — unread notifier for Gmail
 
 [فارسی](README.fa.md)
 
-Pigeonhole is a free, open-source Chrome extension that shows how many unread
+Mailglass is a free, open-source Chrome extension that shows how many unread
 messages you have across **all** of your Gmail accounts, lists them in a
 popup, and notifies you about new mail. Unlimited accounts, every theme, no
 paywall, no tracking.
@@ -11,7 +11,7 @@ It was written as a free replacement for notifiers whose extra accounts and
 themes moved behind a subscription. Everything here is MIT-licensed and
 stays free.
 
-> Pigeonhole is an independent project. It is not made, endorsed or
+> Mailglass is an independent project. It is not made, endorsed or
 > supported by Google. Gmail is a trademark of Google LLC.
 
 ## Features
@@ -52,7 +52,7 @@ stays free.
 
 ## How it works
 
-There is no OAuth and no server. Pigeonhole uses the Google session that
+There is no OAuth and no server. Mailglass uses the Google session that
 already exists in your browser:
 
 1. Every *N* minutes (`chrome.alarms`), the service worker requests
@@ -101,7 +101,7 @@ poll promise used to merge concurrent refreshes, which is safe to lose.
 | Read full message + reply in popup | No | Yes |
 | Stability | **Unofficial and untested by the author against a live account**; can break whenever Gmail changes | Stable, documented |
 
-In **Automatic** mode (the default) Pigeonhole tries the quick method first
+In **Automatic** mode (the default) Mailglass tries the quick method first
 and **verifies** it by re-reading the inbox feed. If the message did not
 change, it retries through the Gmail API for accounts you connected, and
 otherwise tells you to connect. After a failed quick attempt it goes straight
@@ -115,7 +115,7 @@ it to Trash (recoverable for 30 days); permanent deletion is not offered.
 1. Create a project at <https://console.cloud.google.com/projectcreate>.
 2. Enable the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com).
 3. [Google Auth Platform](https://console.cloud.google.com/auth/overview) →
-   *Get started*: app name `Pigeonhole` (do not use "Gmail"/"Google"),
+   *Get started*: app name `Mailglass` (do not use "Gmail"/"Google"),
    your email as support and developer contact, audience **External**.
    Leave the logo empty (a logo forces Google's review).
 4. *Data Access* → add the scope `https://www.googleapis.com/auth/gmail.modify`.
@@ -129,7 +129,7 @@ it to Trash (recoverable for 30 days); permanent deletion is not offered.
    URI: `https://plcmjlfgdnbjeholilecojpfmfkkhpde.chromiumapp.org/`
    (Settings shows it with a Copy button). Copy the **Client ID**; the
    client secret is not used.
-7. In Pigeonhole Settings → Actions, paste the Client ID, Save, then press
+7. In Mailglass Settings → Actions, paste the Client ID, Save, then press
    *Connect for actions* on each account.
 
 ## Privacy
@@ -165,7 +165,7 @@ URLs can ever be opened.
 1. Download the source (or a release zip and unzip it).
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the **`extension`** folder.
-4. Pin Pigeonhole to the toolbar. Make sure you are signed in to Gmail in
+4. Pin Mailglass to the toolbar. Make sure you are signed in to Gmail in
    this browser profile; the badge appears after the first check.
 
 Requires Chrome 116 or newer (or another Chromium browser with MV3 support).
@@ -173,13 +173,13 @@ Requires Chrome 116 or newer (or another Chromium browser with MV3 support).
 ## Limitations
 
 - **Unofficial endpoint.** The Gmail Atom feed is not a documented, supported
-  API. Google could change or remove it at any time; Pigeonhole would then
+  API. Google could change or remove it at any time; Mailglass would then
   show "Gmail's feed looks different than expected".
 - **Inbox only, 20 newest.** The feed covers the Inbox (Primary-category
   behaviour depends on your Gmail settings) and lists at most the 20 most
   recent unread messages; the count (`fullcount`) can be higher.
 - **Account indexes shift.** `/u/0`, `/u/1`, … follow sign-in order and
-  change when you sign out of an account. Pigeonhole keys settings by email
+  change when you sign out of an account. Mailglass keys settings by email
   address, so labels and colors survive reordering.
 - **Same browser profile only.** It sees only accounts signed in to this
   Chrome profile.
@@ -214,7 +214,7 @@ JSDoc types.
 
 ```sh
 npm test            # node:test unit tests (parser, discovery, detection, themes, …)
-sh scripts/pack.sh  # dist/pigeonhole-v<version>.zip for a release
+sh scripts/pack.sh  # dist/mailglass-v<version>.zip for a release
 ```
 
 Layout:

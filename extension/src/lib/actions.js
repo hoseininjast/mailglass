@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The message actions Pigeonhole supports, and how each maps onto the two
+ * The message actions Mailglass supports, and how each maps onto the two
  * backends:
  * - `api`: Gmail API label changes / trash on the whole conversation
  * - `web`: the `act` code Gmail's own web client sends (undocumented)

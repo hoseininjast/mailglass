@@ -1,13 +1,13 @@
 {
   "extName": {
-    "message": "Pigeonhole",
+    "message": "Mailglass",
     "description": "Extension name. Brand only; do not add Gmail/Google."
   },
   "extDescription": {
     "message": "Free, open-source unread mail counter and notifier for Gmail with unlimited accounts. No tracking."
   },
   "actionTitle": {
-    "message": "Pigeonhole"
+    "message": "Mailglass"
   },
   "badgeTitle": {
     "message": "$1 unread",
@@ -104,13 +104,13 @@
     "message": "Couldn't check your mail"
   },
   "emptyErrorBody": {
-    "message": "Pigeonhole will try again automatically. You can also press Check now."
+    "message": "Mailglass will try again automatically. You can also press Check now."
   },
   "signedOutTitle": {
     "message": "You're not signed in to Gmail"
   },
   "signedOutBody": {
-    "message": "Sign in to Gmail in this browser and your accounts will show up here. Pigeonhole never sees your password."
+    "message": "Sign in to Gmail in this browser and your accounts will show up here. Mailglass never sees your password."
   },
   "signIn": {
     "message": "Sign in to Gmail"
@@ -140,7 +140,7 @@
     "message": "just now"
   },
   "optionsTitle": {
-    "message": "Pigeonhole settings"
+    "message": "Mailglass settings"
   },
   "optionsIntro": {
     "message": "Changes are saved as you make them and stay on this device."
@@ -254,7 +254,7 @@
     "message": "Privacy"
   },
   "privacyText": {
-    "message": "Pigeonhole reads your inbox feed directly from mail.google.com using the session already in this browser. Nothing is sent anywhere else, and there is no analytics or tracking."
+    "message": "Mailglass reads your inbox feed directly from mail.google.com using the session already in this browser. Nothing is sent anywhere else, and there is no analytics or tracking."
   },
   "versionLabel": {
     "message": "Version $1"
@@ -293,7 +293,7 @@
     "message": "Actions: read, archive, spam, delete"
   },
   "actionsIntro": {
-    "message": "Pigeonhole can act on messages in two ways. The quick method needs no setup: it uses your Gmail session the way Gmail's own page does. It is unofficial, so every action is double-checked. The Gmail API is official and also lets you read full messages and reply inside the popup; it needs your own free OAuth client ID from Google Cloud (see the README)."
+    "message": "Mailglass can act on messages in two ways. The quick method needs no setup: it uses your Gmail session the way Gmail's own page does. It is unofficial, so every action is double-checked. The Gmail API is official and also lets you read full messages and reply inside the popup; it needs your own free OAuth client ID from Google Cloud (see the README)."
   },
   "clientIdLabel": {
     "message": "OAuth client ID"
@@ -428,7 +428,7 @@
     "message": "Couldn't send. Try again or reply in Gmail."
   },
   "openInPopupLabel": {
-    "message": "Open messages inside Pigeonhole"
+    "message": "Open messages inside Mailglass"
   },
   "markReadOnOpenLabel": {
     "message": "Mark as read when opened"
@@ -479,13 +479,13 @@
     "message": "Import settings"
   },
   "exported": {
-    "message": "Saved as pigeonhole-settings.json in your downloads."
+    "message": "Saved as mailglass-settings.json in your downloads."
   },
   "imported": {
     "message": "Settings imported. Connected accounts reconnect automatically on first use."
   },
   "importFailed": {
-    "message": "That file isn't a Pigeonhole settings file."
+    "message": "That file isn't a Mailglass settings file."
   },
   "reconnecting": {
     "message": "Checking which accounts you already approved…"

@@ -13,7 +13,7 @@
     M136 70 h56 v52 h-56 z
     M64 138 h56 v52 h-56 z
     M136 138 h56 v52 h-56 z"/>
-  <!-- the waiting letter in one pigeonhole -->
+  <!-- the waiting letter in one mail slot -->
   <rect x="140" y="80" width="48" height="38" rx="4" fill="#FFB547"/>
   <path d="M142 84 L164 102 L186 84" fill="none" stroke="#17406B" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

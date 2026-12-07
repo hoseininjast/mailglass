@@ -1,8 +1,8 @@
-# Privacy policy — Pigeonhole
+# Privacy policy — Mailglass
 
 _Last updated: 2026-12-07 (actions)_
 
-**Short version: Pigeonhole collects no data. Nothing leaves your browser.**
+**Short version: Mailglass collects no data. Nothing leaves your browser.**
 
 ## What the extension accesses
 
