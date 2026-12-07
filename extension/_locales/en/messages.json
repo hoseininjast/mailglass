@@ -576,5 +576,11 @@
   },
   "sendFailed": {
     "message": "Couldn't send. Your draft is kept; try again or continue in Gmail."
+  },
+  "errScope": {
+    "message": "Google didn't give Mailglass permission to do this for $1. In Settings → Accounts press Disconnect, then Connect for actions again and allow every Gmail permission on Google's screen."
+  },
+  "errApiDisabled": {
+    "message": "The Gmail API is not enabled in your Google Cloud project. Enable it (README → Gmail API setup, step 2) and try again."
   }
 }

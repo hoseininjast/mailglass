@@ -608,7 +608,7 @@ function renderReader() {
         ta.value = '';
         status.textContent = t('replySent');
       } else {
-        status.textContent = res?.error === 'reconnect' ? t('actionErrReconnect', [name(r.email)]) : t('replyFailed');
+        status.textContent = apiErrorText(res, r.email, 'replyFailed');
       }
     });
     card.append(form);
@@ -626,6 +626,24 @@ function svgIcon(href, cls) {
   use.setAttribute('href', href);
   svg.append(use);
   return svg;
+}
+
+/**
+ * Human text for a failed Gmail API request, including Google's own reason
+ * so problems can be diagnosed (e.g. a missing permission).
+ * @param {{ error?: string, detail?: string } | undefined} res
+ * @param {string} email
+ * @param {string} fallbackKey
+ */
+function apiErrorText(res, email, fallbackKey) {
+  const code = res?.error || 'error';
+  if (code === 'reconnect') return t('actionErrReconnect', [name(email)]);
+  if (code === 'insufficient-scope') return t('errScope', [name(email)]);
+  if (code === 'api-disabled') return t('errApiDisabled');
+  if (code === 'needs-connect') return t('actionErrNeedsConnect');
+  if (code === 'invalid-address') return t('composeInvalid', ['']);
+  if (code === 'network') return t('errNetwork');
+  return `${t(fallbackKey)} (${res?.detail ? `${code}: ${res.detail}` : code})`;
 }
 
 /** @param {string | undefined} error @param {string} email */
@@ -850,9 +868,7 @@ function renderCompose() {
       return;
     }
     status.classList.add('bad');
-    status.textContent = res?.error === 'reconnect' ? t('actionErrReconnect', [name(acct.email)])
-      : res?.error === 'invalid-address' ? t('composeInvalid', [''])
-        : t('sendFailed');
+    status.textContent = apiErrorText(res, acct.email, 'sendFailed');
   });
 
   panel.append(form);

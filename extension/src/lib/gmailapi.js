@@ -36,13 +36,42 @@ export function apiMessageId(entry) {
 }
 
 export class GmailApiError extends Error {
-  /** @param {string} code @param {number} status */
-  constructor(code, status) {
+  /** @param {string} code @param {number} status @param {string} [detail] Google's own error text */
+  constructor(code, status, detail = '') {
     super(code);
     this.name = 'GmailApiError';
     this.code = code;
     this.status = status;
+    this.detail = detail;
   }
+}
+
+/**
+ * Map a failed Gmail API response to a short code plus Google's own message
+ * (safe to show: it never contains tokens or mail content).
+ * @param {number} status
+ * @param {any} body Parsed JSON error body, if any
+ * @returns {GmailApiError}
+ */
+export function apiErrorFrom(status, body) {
+  const err = body && typeof body === 'object' ? body.error : null;
+  const raw = typeof err?.message === 'string' ? err.message : '';
+  const detail = raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
+  const reasons = (Array.isArray(err?.errors) ? err.errors : []).map((e) => String(e?.reason || '')).concat(
+    (Array.isArray(err?.details) ? err.details : []).map((d) => String(d?.reason || '')),
+  );
+  const has = (/** @type {string} */ r) => reasons.some((x) => x.toLowerCase().includes(r.toLowerCase()));
+  if (status === 401) return new GmailApiError('unauthorized', 401, detail);
+  if (status === 403 && (has('insufficientPermissions') || has('ACCESS_TOKEN_SCOPE_INSUFFICIENT') || /insufficient/i.test(raw))) {
+    return new GmailApiError('insufficient-scope', 403, detail);
+  }
+  if (status === 403 && (has('accessNotConfigured') || has('SERVICE_DISABLED') || /has not been used|is disabled/i.test(raw))) {
+    return new GmailApiError('api-disabled', 403, detail);
+  }
+  if (status === 403) return new GmailApiError('forbidden', 403, detail);
+  if (status === 404) return new GmailApiError('not-found', 404, detail);
+  if (status === 429) return new GmailApiError('rate-limited', 429, detail);
+  return new GmailApiError(`http-${status}`, status, detail);
 }
 
 /**
@@ -68,11 +97,15 @@ async function call(fetchImpl, token, path, opts = {}) {
   } catch {
     throw new GmailApiError('network', 0);
   }
-  if (res.status === 401) throw new GmailApiError('unauthorized', 401);
-  if (res.status === 403) throw new GmailApiError('forbidden', 403);
-  if (res.status === 404) throw new GmailApiError('not-found', 404);
-  if (res.status === 429) throw new GmailApiError('rate-limited', 429);
-  if (!res.ok) throw new GmailApiError(`http-${res.status}`, res.status);
+  if (!res.ok) {
+    let body = null;
+    try {
+      body = await res.json();
+    } catch {
+      body = null;
+    }
+    throw apiErrorFrom(res.status, body);
+  }
   return res.json();
 }
 

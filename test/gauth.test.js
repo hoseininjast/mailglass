@@ -140,3 +140,17 @@ test('mark all read pages through unread inbox ids and batches by 1000', async (
   assert.deepEqual(batches.map((b) => b.body.ids.length), [1000, 200]);
   assert.deepEqual(batches[0].body.removeLabelIds, ['UNREAD']);
 });
+
+import { apiErrorFrom } from '../extension/src/lib/gmailapi.js';
+
+test('API errors keep Google\'s reason and map known cases', () => {
+  const scope = apiErrorFrom(403, { error: { message: 'Request had insufficient authentication scopes.', details: [{ reason: 'ACCESS_TOKEN_SCOPE_INSUFFICIENT' }] } });
+  assert.equal(scope.code, 'insufficient-scope');
+  assert.equal(scope.detail, 'Request had insufficient authentication scopes.');
+  assert.equal(apiErrorFrom(403, { error: { message: 'Gmail API has not been used in project 1 before or it is disabled.', errors: [{ reason: 'accessNotConfigured' }] } }).code, 'api-disabled');
+  const bad = apiErrorFrom(400, { error: { message: 'Invalid To header\n\u0007' } });
+  assert.equal(bad.code, 'http-400');
+  assert.equal(bad.detail, 'Invalid To header', 'control characters stripped');
+  assert.equal(apiErrorFrom(500, null).code, 'http-500');
+  assert.equal(apiErrorFrom(401, null).code, 'unauthorized');
+});

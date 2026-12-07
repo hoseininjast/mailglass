@@ -485,7 +485,7 @@ async function unhideLocally(email, entryId) {
  * @param {Settings} settings
  * @param {string} email
  * @param {(token: string) => Promise<T>} fn
- * @returns {Promise<{ ok: true, value: T } | { ok: false, error: string }>}
+ * @returns {Promise<{ ok: true, value: T } | { ok: false, error: string, detail?: string }>}
  */
 async function withApi(settings, email, fn) {
   if (!apiConnected(settings, email)) return { ok: false, error: 'needs-connect' };
@@ -500,7 +500,7 @@ async function withApi(settings, email, fn) {
         await forgetToken(email);
         continue;
       }
-      return { ok: false, error: err instanceof GmailApiError ? err.code : 'error' };
+      return err instanceof GmailApiError ? { ok: false, error: err.code, detail: err.detail } : { ok: false, error: 'error' };
     }
   }
   return { ok: false, error: 'reconnect' };
