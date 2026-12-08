@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
 ### Added
 
 - Write new mail inside the extension (popup and side panel): From any
@@ -90,6 +92,7 @@ First public release.
   request builder.
 - Release packaging script and GitHub Actions workflow.
 
-[Unreleased]: https://github.com/hoseininjast/mailglass/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/hoseininjast/mailglass/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/hoseininjast/mailglass/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/hoseininjast/mailglass/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/hoseininjast/mailglass/releases/tag/v1.0.0
