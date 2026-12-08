@@ -6,6 +6,7 @@ import { formatMessageTime, formatFullTime, formatCount } from '../lib/format.js
 import { loadSettings, updateSettings, startOfTomorrow, isEnabled, accountDisplayName } from '../lib/settings.js';
 import { openInGmail } from '../lib/tabs.js';
 import { queryTerms, entryMatches } from '../lib/search.js';
+import { findOtp } from '../lib/otp.js';
 
 /** @typedef {import('../lib/poll.js').AccountState} AccountState */
 /** @typedef {import('../lib/settings.js').Settings} Settings */
@@ -365,8 +366,38 @@ function messageRow(entry, account, now, showAccount) {
     closeUi();
   });
   li.append(btn);
+  const code = findOtp(entry);
+  if (code) {
+    li.classList.add('has-otp');
+    li.append(otpButton(code));
+  }
   if (canAct(account.email)) li.append(actionButtons(entry, account, subject));
   return li;
+}
+
+/** Copy a one-time code from the list without opening the message. @param {string} code */
+function otpButton(code) {
+  const label = t('copyCodeAria', [code]);
+  const b = el('button', { className: 'otp-btn', attrs: { type: 'button', 'aria-label': label, title: label } });
+  const text = el('span', { text: code, attrs: { dir: 'ltr' } });
+  b.append(svgIcon('#i-copy', 'icon icon-sm'), text);
+  /** @type {number} */
+  let timer = 0;
+  b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      text.textContent = t('copied');
+      b.classList.add('done');
+    } catch {
+      text.textContent = t('copyFailed');
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      text.textContent = code;
+      b.classList.remove('done');
+    }, 1500);
+  });
+  return b;
 }
 
 /** @param {string} email */

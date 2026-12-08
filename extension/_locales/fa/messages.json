@@ -598,5 +598,11 @@
   },
   "sentShort": {
     "message": "ارسال شد"
+  },
+  "copyCodeAria": {
+    "message": "کپی کد $1"
+  },
+  "copyFailed": {
+    "message": "کپی نشد"
   }
 }

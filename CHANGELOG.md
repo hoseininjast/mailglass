@@ -22,6 +22,9 @@ All notable changes to this project are documented here. The format follows
 - Search now looks through your unread messages right in the popup (press
   Enter); results and the "nothing found" view both offer "Search all mail
   in Gmail". Case-, accent- and Persian/Arabic-letter-insensitive.
+- One-time codes: when an unread message's subject or preview contains a
+  verification code (English or Persian, including Persian digits), the
+  list shows it as a chip; one click copies it without opening the mail.
 
 ### Fixed
 

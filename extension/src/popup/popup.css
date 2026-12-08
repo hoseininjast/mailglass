@@ -952,3 +952,47 @@ html.panel .compose {
     opacity: 0.7;
   }
 }
+
+/* ---- one-time code chip: copy without opening the message ---- */
+.otp-btn {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--pill);
+  background: var(--selected);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.otp-btn:hover {
+  background: linear-gradient(var(--hover), var(--hover)), var(--selected);
+}
+
+.otp-btn.done {
+  border-color: transparent;
+  background: #188038;
+  color: #fff;
+}
+
+/* Keep subject and snippet clear of the chip. Physical sides, because the
+   text itself may be RTL (dir=auto) while the chip follows the page direction. */
+.list li.has-otp :is(.msg-subject, .msg-snippet) {
+  padding-right: 120px;
+}
+
+[dir="rtl"] .list li.has-otp :is(.msg-subject, .msg-snippet) {
+  padding-right: 0;
+  padding-left: 120px;
+}

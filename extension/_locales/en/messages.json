@@ -600,5 +600,11 @@
   },
   "sentShort": {
     "message": "Sent"
+  },
+  "copyCodeAria": {
+    "message": "Copy code $1"
+  },
+  "copyFailed": {
+    "message": "Couldn't copy"
   }
 }
