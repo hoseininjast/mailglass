@@ -101,7 +101,7 @@ stays free.
   Cc/Bcc, subject and text, with an automatically kept draft. Sends through
   the Gmail API; without it, *Continue in Gmail* opens Gmail's composer with
   everything filled in.
-- **Search** your unread mail from the footer (Enter); one click runs the same search over all mail in Gmail.
+- **Search** your unread mail from the footer as you type; one click runs the same search over all mail in Gmail.
 - **Side panel mode:** the same UI docked beside the page, staying open
   while you browse (Settings, or the side-panel button in the popup).
 - Fixed size (460×600) popup, keyboard friendly, English and Persian, full RTL.
@@ -187,7 +187,7 @@ Counting, notifications and the quick actions need no setup.
 | Message row | Click to open it in the popup. Hover (or Tab to it) for mark as read / archive / spam / delete. |
 | Message view | *Mark as unread*, archive, spam, delete, *Open in Gmail*; with the API also the full text and a reply box. |
 | List header (one account) | **Mark all as read** (click twice). |
-| Footer | Search unread mail (Enter; then "Search all mail in Gmail"), write a new message (pencil; it spins while sending in the background), open Gmail. |
+| Footer | Search unread mail (as you type; then "Search all mail in Gmail"), write a new message (pencil; it spins while sending in the background), open Gmail. |
 | New message | Pick the From account, add To / Cc / Bcc, subject and text; *Send* (Gmail API) or *Continue in Gmail*. The draft is kept until you send or discard it. |
 | Notifications | Click to open; buttons for *Mark as read* and *Archive*. |
 

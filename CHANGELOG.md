@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Search filters the unread list as you type (Enter still works); "Search
+  all mail in Gmail" stays one click away.
+
 ## [1.2.0] - 2026-12-09
 
 ### Added

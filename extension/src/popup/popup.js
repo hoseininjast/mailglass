@@ -752,10 +752,22 @@ function targetAccount() {
 
 const searchBox = /** @type {HTMLInputElement} */ ($('search-q'));
 
-/** Enter searches the unread messages here; results offer "search all mail in Gmail". */
+/** Typing (or Enter) searches the unread messages here; results offer "search all mail in Gmail". */
 $('search').addEventListener('submit', (e) => {
   e.preventDefault();
+  clearTimeout(searchTimer);
+  applySearch();
+});
+
+let searchTimer = 0;
+searchBox.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applySearch, 120);
+});
+
+function applySearch() {
   const q = searchBox.value.trim().slice(0, 500);
+  if (q === view.query) return;
   if (!q) {
     clearSearch(false);
     return;
@@ -767,11 +779,7 @@ $('search').addEventListener('submit', (e) => {
     $('panel').replaceChildren();
   }
   render();
-});
-
-searchBox.addEventListener('input', () => {
-  if (!searchBox.value.trim() && view.query) clearSearch(false);
-});
+}
 
 searchBox.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && view.query) {
